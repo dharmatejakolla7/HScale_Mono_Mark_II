@@ -1,0 +1,10 @@
+node_modules/
+.env
+certs/
+logs/
+service/daemon/
+backend/src/daemon/
+*.log
+storage/
+# Holds the Mirth database password
+DatabaseUserForMirth.txt

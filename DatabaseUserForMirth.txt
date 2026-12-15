@@ -1,0 +1,3 @@
+Authtype: SQL Server Authentication
+Username: HSCALE_MIRTH
+Password: Hscale_@dm!n

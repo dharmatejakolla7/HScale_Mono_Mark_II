@@ -1,0 +1,485 @@
+2026-11-26T11:00:13.980Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-26T11:00:13.987Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-11-26T11:00:14.140Z [INFO] Generated self-signed TLS certificate for DTKOLLA3 in C:\HIS_Project\HScale_Repo\certs
+2026-11-26T11:00:14.146Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-11-26T11:00:14.589Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-26T11:03:59.019Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-26T11:03:59.026Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-11-26T11:03:59.032Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-11-26T11:03:59.468Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-26T13:27:24.563Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-26T13:27:24.578Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-11-26T13:27:24.588Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-11-26T13:27:24.917Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-26T18:50:56.375Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-26T18:50:56.383Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5051
+2026-11-26T18:50:56.389Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5444
+2026-11-26T18:50:56.599Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-26T18:53:50.931Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-26T18:53:50.938Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-11-26T18:53:50.943Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-11-26T18:53:51.230Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-26T19:20:07.355Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-26T19:20:07.362Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5051
+2026-11-26T19:20:07.371Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5444
+2026-11-26T19:20:07.704Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-26T19:20:09.946Z [ERROR] POST /api/auth/login failed - RequestError: The target table 'dbo.Users' of the DML statement cannot have any enabled triggers if the statement contains an OUTPUT clause without INTO clause.
+    at handleError (C:\HIS_Project\HScale_Repo\node_modules\mssql\lib\tedious\request.js:384:15)
+    at Connection.emit (node:events:514:28)
+    at Connection.emit (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\connection.js:970:18)
+    at RequestTokenHandler.onErrorMessage (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\token\handler.js:284:21)
+    at Readable.<anonymous> (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\token\token-stream-parser.js:19:33)
+    at Readable.emit (node:events:514:28)
+    at addChunk (node:internal/streams/readable:569:12)
+    at readableAddChunkPushObjectMode (node:internal/streams/readable:546:3)
+    at Readable.push (node:internal/streams/readable:401:5)
+    at nextAsync (node:internal/streams/from:205:22)
+2026-11-26T19:22:55.278Z [ERROR] POST /api/auth/login failed - RequestError: The target table 'dbo.Users' of the DML statement cannot have any enabled triggers if the statement contains an OUTPUT clause without INTO clause.
+    at handleError (C:\HIS_Project\HScale_Repo\node_modules\mssql\lib\tedious\request.js:384:15)
+    at Connection.emit (node:events:514:28)
+    at Connection.emit (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\connection.js:970:18)
+    at RequestTokenHandler.onErrorMessage (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\token\handler.js:284:21)
+    at Readable.<anonymous> (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\token\token-stream-parser.js:19:33)
+    at Readable.emit (node:events:514:28)
+    at addChunk (node:internal/streams/readable:569:12)
+    at readableAddChunkPushObjectMode (node:internal/streams/readable:546:3)
+    at Readable.push (node:internal/streams/readable:401:5)
+    at nextAsync (node:internal/streams/from:205:22)
+2026-11-26T19:23:34.710Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-26T19:23:34.717Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-11-26T19:23:34.722Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-11-26T19:23:35.022Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-26T19:38:54.614Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-26T19:38:54.621Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5051
+2026-11-26T19:38:54.627Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5444
+2026-11-26T19:38:54.941Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-26T19:39:28.764Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-26T19:39:28.771Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5051
+2026-11-26T19:39:28.778Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5444
+2026-11-26T19:39:29.117Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-26T19:47:41.662Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-26T19:47:41.670Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-11-26T19:47:41.676Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-11-26T19:47:41.999Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-26T19:48:33.082Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-26T19:48:33.092Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-11-26T19:48:33.098Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-11-26T19:48:33.376Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-26T19:50:55.173Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-26T19:50:55.186Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5051
+2026-11-26T19:50:55.196Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5444
+2026-11-26T19:50:55.524Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-26T20:11:46.088Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-26T20:11:46.103Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5051
+2026-11-26T20:11:46.115Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5444
+2026-11-26T20:11:46.468Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-26T20:21:45.220Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-26T20:21:45.236Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-11-26T20:21:45.249Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-11-26T20:21:45.599Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-26T20:22:39.452Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-26T20:22:39.460Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-11-26T20:22:39.466Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-11-26T20:22:39.761Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-26T20:25:08.773Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-26T20:25:08.786Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5051
+2026-11-26T20:25:08.791Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5444
+2026-11-26T20:25:09.091Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-26T20:27:00.211Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-26T20:27:00.225Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-11-26T20:27:00.232Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-11-26T20:27:00.601Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-27T03:42:44.716Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-27T03:42:44.732Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5051
+2026-11-27T03:42:44.739Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5444
+2026-11-27T03:42:45.070Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-27T04:10:40.307Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-27T04:10:40.319Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-11-27T04:10:40.324Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-11-27T04:10:40.614Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-27T04:54:57.273Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-27T04:54:57.289Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5051
+2026-11-27T04:54:57.295Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5444
+2026-11-27T04:54:57.634Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-27T07:28:13.571Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-27T07:28:13.606Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-11-27T07:28:13.620Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-11-27T07:28:13.935Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-27T07:40:41.672Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-27T07:40:41.685Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5051
+2026-11-27T07:40:41.691Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5444
+2026-11-27T07:40:41.999Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-27T07:46:03.979Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-27T07:46:03.991Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5051
+2026-11-27T07:46:03.997Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5444
+2026-11-27T07:46:04.327Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-27T07:51:39.320Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-27T07:51:39.332Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-11-27T07:51:39.340Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-11-27T07:51:39.655Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-27T08:09:17.636Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-27T08:09:17.648Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5051
+2026-11-27T08:09:17.654Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5444
+2026-11-27T08:09:17.976Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-27T08:11:40.817Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-27T08:11:40.829Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-11-27T08:11:40.835Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-11-27T08:11:41.128Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-27T08:37:01.127Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-27T08:37:01.140Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5051
+2026-11-27T08:37:01.148Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5444
+2026-11-27T08:37:01.473Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-27T08:43:53.994Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-27T08:43:54.020Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-11-27T08:43:54.031Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-11-27T08:43:54.408Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-27T09:02:42.743Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-27T09:02:42.756Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5051
+2026-11-27T09:02:42.764Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5444
+2026-11-27T09:02:43.077Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-27T09:03:18.942Z [ERROR] PUT /api/admin/roles/4 failed - RequestError: Incorrect syntax near ','.
+    at handleError (C:\HIS_Project\HScale_Repo\node_modules\mssql\lib\tedious\request.js:384:15)
+    at Connection.emit (node:events:514:28)
+    at Connection.emit (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\connection.js:970:18)
+    at RequestTokenHandler.onErrorMessage (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\token\handler.js:284:21)
+    at Readable.<anonymous> (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\token\token-stream-parser.js:19:33)
+    at Readable.emit (node:events:514:28)
+    at addChunk (node:internal/streams/readable:569:12)
+    at readableAddChunkPushObjectMode (node:internal/streams/readable:546:3)
+    at Readable.push (node:internal/streams/readable:401:5)
+    at nextAsync (node:internal/streams/from:205:22)
+2026-11-27T09:04:09.300Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-27T09:04:09.320Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5051
+2026-11-27T09:04:09.328Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5444
+2026-11-27T09:04:09.644Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-27T09:11:24.797Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-27T09:11:24.822Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-11-27T09:11:24.833Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-11-27T09:11:25.113Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-27T09:56:52.199Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-27T09:56:52.215Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5051
+2026-11-27T09:56:52.220Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5444
+2026-11-27T09:56:52.561Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-27T09:59:25.052Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-27T09:59:25.072Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5051
+2026-11-27T09:59:25.079Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5444
+2026-11-27T09:59:25.375Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-27T10:03:21.283Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-27T10:03:21.297Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5051
+2026-11-27T10:03:21.303Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5444
+2026-11-27T10:03:21.604Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-27T10:09:00.303Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-27T10:09:00.336Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-11-27T10:09:00.350Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-11-27T10:09:00.686Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-27T10:55:06.225Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-27T10:55:06.240Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5051
+2026-11-27T10:55:06.246Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5444
+2026-11-27T10:55:06.562Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-27T10:59:46.994Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-27T10:59:47.008Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5051
+2026-11-27T10:59:47.014Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5444
+2026-11-27T10:59:47.336Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-27T11:06:47.574Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-27T11:06:47.586Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-11-27T11:06:47.594Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-11-27T11:06:47.910Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-27T11:18:31.771Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-27T11:18:31.785Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5051
+2026-11-27T11:18:31.791Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5444
+2026-11-27T11:18:32.113Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-27T11:22:26.354Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-27T11:22:26.368Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-11-27T11:22:26.374Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-11-27T11:22:26.674Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-27T13:36:31.448Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-27T13:36:31.473Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-11-27T13:36:31.484Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-11-27T13:36:31.812Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-27T14:28:51.720Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-27T14:28:51.748Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-11-27T14:28:51.759Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-11-27T14:28:52.148Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-27T14:54:05.976Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-27T14:54:05.991Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-11-27T14:54:05.996Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-11-27T14:54:06.344Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-27T16:04:36.930Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-27T16:04:36.945Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-11-27T16:04:36.954Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-11-27T16:04:37.250Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-27T16:13:09.732Z [ERROR] POST /api/orders failed - RequestError: The target table 'dbo.Orders' of the DML statement cannot have any enabled triggers if the statement contains an OUTPUT clause without INTO clause.
+    at handleError (C:\HIS_Project\HScale_Repo\node_modules\mssql\lib\tedious\request.js:384:15)
+    at Connection.emit (node:events:514:28)
+    at Connection.emit (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\connection.js:970:18)
+    at RequestTokenHandler.onErrorMessage (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\token\handler.js:284:21)
+    at Readable.<anonymous> (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\token\token-stream-parser.js:19:33)
+    at Readable.emit (node:events:514:28)
+    at addChunk (node:internal/streams/readable:569:12)
+    at readableAddChunkPushObjectMode (node:internal/streams/readable:546:3)
+    at Readable.push (node:internal/streams/readable:401:5)
+    at nextAsync (node:internal/streams/from:205:22)
+2026-11-27T16:17:04.161Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-27T16:17:04.178Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-11-27T16:17:04.183Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-11-27T16:17:04.518Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-28T02:19:58.334Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-28T02:19:58.363Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-11-28T02:19:58.373Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-11-28T02:19:58.736Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-28T04:24:29.886Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-28T04:24:29.919Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-11-28T04:24:29.930Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-11-28T04:24:30.315Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-28T05:33:18.888Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-28T05:33:18.903Z [INFO] HScaleExpress HTTP listening on 127.0.0.1:5951
+2026-11-28T05:33:18.909Z [INFO] HScaleExpress HTTPS listening on 127.0.0.1:5952
+2026-11-28T05:33:19.172Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-28T05:51:43.875Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-28T05:51:43.890Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-11-28T05:51:43.896Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-11-28T05:51:44.202Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-28T07:06:38.307Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-28T07:06:38.323Z [INFO] HScaleExpress HTTP listening on 127.0.0.1:5951
+2026-11-28T07:06:38.329Z [INFO] HScaleExpress HTTPS listening on 127.0.0.1:5952
+2026-11-28T07:06:38.623Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-28T07:21:20.185Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-28T07:21:20.218Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-11-28T07:21:20.229Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-11-28T07:21:20.577Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-28T07:33:03.416Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-28T07:33:03.433Z [INFO] HScaleExpress HTTP listening on 127.0.0.1:5951
+2026-11-28T07:33:03.439Z [INFO] HScaleExpress HTTPS listening on 127.0.0.1:5952
+2026-11-28T07:33:03.733Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-28T07:35:40.294Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-28T07:35:40.318Z [INFO] HScaleExpress HTTP listening on 127.0.0.1:5951
+2026-11-28T07:35:40.325Z [INFO] HScaleExpress HTTPS listening on 127.0.0.1:5952
+2026-11-28T07:35:40.637Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-28T07:37:50.084Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-28T07:37:50.102Z [INFO] HScaleExpress HTTP listening on 127.0.0.1:5951
+2026-11-28T07:37:50.107Z [INFO] HScaleExpress HTTPS listening on 127.0.0.1:5952
+2026-11-28T07:37:50.372Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-28T07:46:27.587Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-28T07:46:27.615Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-11-28T07:46:27.626Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-11-28T07:46:27.969Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-28T08:32:12.872Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-28T08:32:12.902Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-11-28T08:32:12.916Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-11-28T08:32:13.287Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-28T10:59:44.161Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-28T10:59:44.178Z [INFO] HScaleExpress HTTP listening on 127.0.0.1:5951
+2026-11-28T10:59:44.184Z [INFO] HScaleExpress HTTPS listening on 127.0.0.1:5952
+2026-11-28T10:59:44.503Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-28T11:19:56.648Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-28T11:19:56.675Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-11-28T11:19:56.686Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-11-28T11:19:57.002Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-28T11:23:20.496Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-28T11:23:20.513Z [INFO] HScaleExpress HTTP listening on 127.0.0.1:5951
+2026-11-28T11:23:20.519Z [INFO] HScaleExpress HTTPS listening on 127.0.0.1:5952
+2026-11-28T11:23:20.861Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-28T11:23:51.203Z [ERROR] GET /api/orders?from=2026-10-29T18%3A30%3A00.000Z failed - RequestError: The EXECUTE permission was denied on the object 'fn_OrderProviderLabel', database 'HScale', schema 'dbo'.
+    at handleError (C:\HIS_Project\HScale_Repo\node_modules\mssql\lib\tedious\request.js:384:15)
+    at Connection.emit (node:events:514:28)
+    at Connection.emit (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\connection.js:970:18)
+    at RequestTokenHandler.onErrorMessage (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\token\handler.js:284:21)
+    at Readable.<anonymous> (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\token\token-stream-parser.js:19:33)
+    at Readable.emit (node:events:514:28)
+    at addChunk (node:internal/streams/readable:569:12)
+    at readableAddChunkPushObjectMode (node:internal/streams/readable:546:3)
+    at Readable.push (node:internal/streams/readable:401:5)
+    at nextAsync (node:internal/streams/from:205:22)
+2026-11-28T11:24:01.380Z [ERROR] GET /api/orders/17 failed - RequestError: The EXECUTE permission was denied on the object 'fn_OrderProviderLabel', database 'HScale', schema 'dbo'.
+    at handleError (C:\HIS_Project\HScale_Repo\node_modules\mssql\lib\tedious\request.js:384:15)
+    at Connection.emit (node:events:514:28)
+    at Connection.emit (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\connection.js:970:18)
+    at RequestTokenHandler.onErrorMessage (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\token\handler.js:284:21)
+    at Readable.<anonymous> (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\token\token-stream-parser.js:19:33)
+    at Readable.emit (node:events:514:28)
+    at addChunk (node:internal/streams/readable:569:12)
+    at readableAddChunkPushObjectMode (node:internal/streams/readable:546:3)
+    at Readable.push (node:internal/streams/readable:401:5)
+    at nextAsync (node:internal/streams/from:205:22)
+2026-11-28T11:24:32.829Z [ERROR] GET /api/orders/16 failed - RequestError: The EXECUTE permission was denied on the object 'fn_OrderProviderLabel', database 'HScale', schema 'dbo'.
+    at handleError (C:\HIS_Project\HScale_Repo\node_modules\mssql\lib\tedious\request.js:384:15)
+    at Connection.emit (node:events:514:28)
+    at Connection.emit (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\connection.js:970:18)
+    at RequestTokenHandler.onErrorMessage (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\token\handler.js:284:21)
+    at Readable.<anonymous> (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\token\token-stream-parser.js:19:33)
+    at Readable.emit (node:events:514:28)
+    at addChunk (node:internal/streams/readable:569:12)
+    at readableAddChunkPushObjectMode (node:internal/streams/readable:546:3)
+    at Readable.push (node:internal/streams/readable:401:5)
+    at nextAsync (node:internal/streams/from:205:22)
+2026-11-28T11:25:05.116Z [ERROR] GET /api/orders?from=2026-10-29T18%3A30%3A00.000Z&q=house failed - RequestError: The EXECUTE permission was denied on the object 'fn_OrderProviderLabel', database 'HScale', schema 'dbo'.
+    at handleError (C:\HIS_Project\HScale_Repo\node_modules\mssql\lib\tedious\request.js:384:15)
+    at Connection.emit (node:events:514:28)
+    at Connection.emit (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\connection.js:970:18)
+    at RequestTokenHandler.onErrorMessage (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\token\handler.js:284:21)
+    at Readable.<anonymous> (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\token\token-stream-parser.js:19:33)
+    at Readable.emit (node:events:514:28)
+    at addChunk (node:internal/streams/readable:569:12)
+    at readableAddChunkPushObjectMode (node:internal/streams/readable:546:3)
+    at Readable.push (node:internal/streams/readable:401:5)
+    at nextAsync (node:internal/streams/from:205:22)
+2026-11-28T11:25:05.940Z [ERROR] GET /api/orders?from=2026-10-29T18%3A30%3A00.000Z failed - RequestError: The EXECUTE permission was denied on the object 'fn_OrderProviderLabel', database 'HScale', schema 'dbo'.
+    at handleError (C:\HIS_Project\HScale_Repo\node_modules\mssql\lib\tedious\request.js:384:15)
+    at Connection.emit (node:events:514:28)
+    at Connection.emit (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\connection.js:970:18)
+    at RequestTokenHandler.onErrorMessage (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\token\handler.js:284:21)
+    at Readable.<anonymous> (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\token\token-stream-parser.js:19:33)
+    at Readable.emit (node:events:514:28)
+    at addChunk (node:internal/streams/readable:569:12)
+    at readableAddChunkPushObjectMode (node:internal/streams/readable:546:3)
+    at Readable.push (node:internal/streams/readable:401:5)
+    at nextAsync (node:internal/streams/from:205:22)
+2026-11-28T11:25:06.640Z [ERROR] GET /api/orders/16 failed - RequestError: The EXECUTE permission was denied on the object 'fn_OrderProviderLabel', database 'HScale', schema 'dbo'.
+    at handleError (C:\HIS_Project\HScale_Repo\node_modules\mssql\lib\tedious\request.js:384:15)
+    at Connection.emit (node:events:514:28)
+    at Connection.emit (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\connection.js:970:18)
+    at RequestTokenHandler.onErrorMessage (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\token\handler.js:284:21)
+    at Readable.<anonymous> (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\token\token-stream-parser.js:19:33)
+    at Readable.emit (node:events:514:28)
+    at addChunk (node:internal/streams/readable:569:12)
+    at readableAddChunkPushObjectMode (node:internal/streams/readable:546:3)
+    at Readable.push (node:internal/streams/readable:401:5)
+    at nextAsync (node:internal/streams/from:205:22)
+2026-11-28T11:30:08.512Z [ERROR] POST /api/orders failed - RequestError: Incorrect syntax near ';'.
+    at handleError (C:\HIS_Project\HScale_Repo\node_modules\mssql\lib\tedious\request.js:384:15)
+    at Connection.emit (node:events:514:28)
+    at Connection.emit (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\connection.js:970:18)
+    at RequestTokenHandler.onErrorMessage (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\token\handler.js:284:21)
+    at Readable.<anonymous> (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\token\token-stream-parser.js:19:33)
+    at Readable.emit (node:events:514:28)
+    at addChunk (node:internal/streams/readable:569:12)
+    at readableAddChunkPushObjectMode (node:internal/streams/readable:546:3)
+    at Readable.push (node:internal/streams/readable:401:5)
+    at nextAsync (node:internal/streams/from:205:22)
+2026-11-28T11:30:22.426Z [ERROR] POST /api/orders failed - RequestError: Incorrect syntax near ';'.
+    at handleError (C:\HIS_Project\HScale_Repo\node_modules\mssql\lib\tedious\request.js:384:15)
+    at Connection.emit (node:events:514:28)
+    at Connection.emit (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\connection.js:970:18)
+    at RequestTokenHandler.onErrorMessage (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\token\handler.js:284:21)
+    at Readable.<anonymous> (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\token\token-stream-parser.js:19:33)
+    at Readable.emit (node:events:514:28)
+    at addChunk (node:internal/streams/readable:569:12)
+    at readableAddChunkPushObjectMode (node:internal/streams/readable:546:3)
+    at Readable.push (node:internal/streams/readable:401:5)
+    at nextAsync (node:internal/streams/from:205:22)
+2026-11-28T11:31:02.473Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-28T11:31:02.492Z [INFO] HScaleExpress HTTP listening on 127.0.0.1:5951
+2026-11-28T11:31:02.498Z [INFO] HScaleExpress HTTPS listening on 127.0.0.1:5952
+2026-11-28T11:31:02.797Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-28T11:34:46.090Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-28T11:34:46.106Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-11-28T11:34:46.112Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-11-28T11:34:46.393Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-11-30T06:14:39.113Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-30T06:14:39.144Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-11-30T06:14:39.155Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-11-30T06:14:39.168Z [ERROR] Initial database connection failed; will retry on next request - ConnectionError: Failed to connect to localhost:1433 - Could not connect (sequence)
+    at C:\HIS_Project\HScale_Repo\node_modules\mssql\lib\tedious\connection-pool.js:85:17
+    at Connection.onConnect (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\connection.js:849:9)
+    at Connection.wrapper (node:events:639:12)
+    at Connection.emit (node:events:514:28)
+    at Connection.emit (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\connection.js:970:18)
+    at Connection.socketError (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\connection.js:1353:12)
+    at C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\connection.js:1146:14
+    at process.processTicksAndRejections (node:internal/process/task_queues:85:11)
+2026-11-30T06:16:48.441Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-11-30T06:16:48.477Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-11-30T06:16:48.489Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-11-30T06:16:48.505Z [ERROR] Initial database connection failed; will retry on next request - ConnectionError: Failed to connect to localhost:1433 - Could not connect (sequence)
+    at C:\HIS_Project\HScale_Repo\node_modules\mssql\lib\tedious\connection-pool.js:85:17
+    at Connection.onConnect (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\connection.js:849:9)
+    at Connection.wrapper (node:events:639:12)
+    at Connection.emit (node:events:514:28)
+    at Connection.emit (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\connection.js:970:18)
+    at Connection.socketError (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\connection.js:1353:12)
+    at C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\connection.js:1146:14
+    at process.processTicksAndRejections (node:internal/process/task_queues:85:11)
+2026-12-01T12:14:53.326Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-12-01T12:14:53.361Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-12-01T12:14:53.370Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-12-01T12:14:53.387Z [ERROR] Initial database connection failed; will retry on next request - ConnectionError: Failed to connect to localhost:1433 - Could not connect (sequence)
+    at C:\HIS_Project\HScale_Repo\node_modules\mssql\lib\tedious\connection-pool.js:85:17
+    at Connection.onConnect (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\connection.js:849:9)
+    at Connection.wrapper (node:events:639:12)
+    at Connection.emit (node:events:514:28)
+    at Connection.emit (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\connection.js:970:18)
+    at Connection.socketError (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\connection.js:1353:12)
+    at C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\connection.js:1146:14
+    at process.processTicksAndRejections (node:internal/process/task_queues:85:11)
+2026-12-02T15:59:09.404Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-12-02T15:59:09.455Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-12-02T15:59:09.468Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-12-02T15:59:10.343Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-12-03T05:19:38.702Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-12-03T05:19:38.746Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-12-03T05:19:38.758Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-12-03T05:19:38.772Z [ERROR] Initial database connection failed; will retry on next request - ConnectionError: Failed to connect to localhost:1433 - Could not connect (sequence)
+    at C:\HIS_Project\HScale_Repo\node_modules\mssql\lib\tedious\connection-pool.js:85:17
+    at Connection.onConnect (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\connection.js:849:9)
+    at Connection.wrapper (node:events:639:12)
+    at Connection.emit (node:events:514:28)
+    at Connection.emit (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\connection.js:970:18)
+    at Connection.socketError (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\connection.js:1353:12)
+    at C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\connection.js:1146:14
+    at process.processTicksAndRejections (node:internal/process/task_queues:85:11)
+2026-12-05T03:59:51.662Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-12-05T03:59:51.699Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-12-05T03:59:51.711Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-12-05T03:59:52.007Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-12-05T04:20:32.641Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-12-05T04:20:32.660Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-12-05T04:20:32.666Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-12-05T04:20:32.959Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-12-05T14:00:48.107Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-12-05T14:00:48.135Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-12-05T14:00:48.146Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-12-05T14:00:48.513Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-12-05T14:03:37.774Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-12-05T14:03:37.792Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-12-05T14:03:37.797Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-12-05T14:03:38.093Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-12-05T14:13:17.242Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-12-05T14:13:17.258Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-12-05T14:13:17.264Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-12-05T14:13:17.582Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-12-06T12:44:09.071Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-12-06T12:44:09.108Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-12-06T12:44:09.118Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-12-06T12:44:09.547Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-12-06T17:35:20.218Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-12-06T17:35:20.249Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-12-06T17:35:20.257Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-12-06T17:35:20.625Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-12-07T03:51:45.298Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-12-07T03:51:45.311Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-12-07T03:51:45.315Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-12-07T03:51:45.626Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-12-07T03:54:09.168Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-12-07T03:54:09.181Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-12-07T03:54:09.186Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-12-07T03:54:09.444Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-12-09T01:41:38.429Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-12-09T01:41:38.471Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-12-09T01:41:38.484Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-12-09T01:41:39.154Z [INFO] Connected to SQL Server localhost:1433/HScale
+2026-12-09T01:44:58.201Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.22.3)
+2026-12-09T01:44:58.232Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-12-09T01:44:58.240Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-12-09T01:44:58.255Z [ERROR] Initial database connection failed; will retry on next request - ConnectionError: Failed to connect to localhost:1433 - Could not connect (sequence)
+    at C:\HIS_Project\HScale_Repo\node_modules\mssql\lib\tedious\connection-pool.js:85:17
+    at Connection.onConnect (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\connection.js:849:9)
+    at Connection.wrapper (node:events:639:12)
+    at Connection.emit (node:events:514:28)
+    at Connection.emit (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\connection.js:970:18)
+    at Connection.socketError (C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\connection.js:1353:12)
+    at C:\HIS_Project\HScale_Repo\node_modules\tedious\lib\connection.js:1146:14
+    at process.processTicksAndRejections (node:internal/process/task_queues:85:11)
+2026-12-09T02:02:24.207Z [INFO] Starting HScaleExpress v0.1.0 (Node v24.23.0)
+2026-12-09T02:02:24.237Z [INFO] HScaleExpress HTTP listening on 0.0.0.0:5050
+2026-12-09T02:02:24.246Z [INFO] HScaleExpress HTTPS listening on 0.0.0.0:5443
+2026-12-09T02:02:24.714Z [INFO] Connected to SQL Server localhost:1433/HScale

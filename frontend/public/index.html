@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>HScale | Sign in</title>
+    <meta name="description" content="HScale Hospital Information System" />
+    <link rel="icon" type="image/svg+xml" href="/assets/logo.svg" />
+    <link rel="stylesheet" href="/css/base.css" />
+    <link rel="stylesheet" href="/css/login.css" />
+  </head>
+  <body>
+    <main class="login-page">
+      <section class="brand-panel" aria-hidden="true">
+        <div class="brand">
+          <img src="/assets/logo.svg" alt="" />
+          <div>
+            <div class="brand-name">HScale</div>
+            <div class="brand-tag">Hospital Information System</div>
+          </div>
+        </div>
+
+        <div class="hero">
+          <h1>Connected care, <span>one secure place.</span></h1>
+          <p>
+            Patients, appointments, clinical records, pharmacy, laboratory and billing, brought together for
+            every team in your hospital.
+          </p>
+          <svg class="pulse" viewBox="0 0 520 70" fill="none">
+            <path
+              d="M0 35h150l14-22 18 46 18-58 16 50 12-16h292"
+              stroke="#5eead4"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <ul class="features">
+            <li>Patient Registry</li>
+            <li>Appointments</li>
+            <li>Inpatient Care</li>
+            <li>Laboratory</li>
+            <li>Pharmacy</li>
+            <li>Billing</li>
+          </ul>
+        </div>
+
+        <div class="brand-foot">&copy; <span id="year"></span> HScale &middot; Powered by HScaleExpress</div>
+      </section>
+
+      <section class="form-panel">
+        <div class="login-card">
+          <div class="mobile-brand"><img src="/assets/logo.svg" alt="" /> HScale</div>
+
+          <h2>Welcome back</h2>
+          <p class="subtitle">Sign in to your HScale workspace.</p>
+
+          <div class="alert" id="login-error" role="alert" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 8v5M12 16.5v.01" stroke-linecap="round" />
+            </svg>
+            <span id="login-error-text"></span>
+          </div>
+
+          <form id="login-form" novalidate>
+            <div class="field">
+              <label for="username">Username</label>
+              <div class="input-wrap">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 21c0-4 4-6 8-6s8 2 8 6" stroke-linecap="round" />
+                </svg>
+                <input
+                  id="username"
+                  name="username"
+                  type="text"
+                  autocomplete="username"
+                  autocapitalize="characters"
+                  spellcheck="false"
+                  maxlength="50"
+                  placeholder="Enter your username"
+                  required
+                  autofocus
+                />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="password">Password</label>
+              <div class="input-wrap">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="4" y="11" width="16" height="10" rx="2" />
+                  <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                </svg>
+                <input
+                  id="password"
+                  name="password"
+                  type="password"
+                  autocomplete="current-password"
+                  maxlength="128"
+                  placeholder="Enter your password"
+                  required
+                />
+                <button type="button" class="toggle-password" id="toggle-password" aria-label="Show password" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                </button>
+              </div>
+              <div class="caps-hint" id="caps-hint" hidden>Caps Lock is on</div>
+            </div>
+
+            <div class="form-row">
+              <label><input type="checkbox" id="remember" /> Remember username</label>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block" id="login-button">
+              <span class="btn-label">Sign in</span>
+            </button>
+          </form>
+
+          <div class="secure-note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z" stroke-linejoin="round" />
+            </svg>
+            Authorized personnel only. All access is logged.
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="/js/login.js"></script>
+  </body>
+</html>

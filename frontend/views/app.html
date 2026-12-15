@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>HScale | Dashboard</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/logo.svg" />
+    <link rel="stylesheet" href="/css/base.css" />
+    <link rel="stylesheet" href="/css/app.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar" id="sidebar">
+        <a class="sidebar-brand" href="#/">
+          <img src="/assets/logo.svg" alt="" />
+          <span>HScale</span>
+        </a>
+
+        <nav class="nav" aria-label="Main">
+          <div class="nav-section">Overview</div>
+          <a class="nav-item" href="#/" data-route="dashboard">
+            <svg viewBox="0 0 24 24"><path d="M3 12l9-8 9 8M5 10v10h5v-6h4v6h5V10" /></svg>Dashboard
+          </a>
+
+          <div class="nav-section">Clinical</div>
+          <a class="nav-item" href="#/patients" data-route="patients" data-requires="PATIENTS_ACCESS">
+            <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4" /><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11h6M20 8v6" /></svg>Patients
+          </a>
+          <a class="nav-item" href="#/orders" data-route="orders" data-requires="ORDERS_ACCESS">
+            <svg viewBox="0 0 24 24"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z" /><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2" /><path d="M8 11h8M8 15h5" /></svg>Orders
+          </a>
+          <button class="nav-item" type="button" data-module="Appointments">
+            <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>Appointments
+          </button>
+          <button class="nav-item" type="button" data-module="Inpatient &amp; Wards">
+            <svg viewBox="0 0 24 24"><path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5" /><circle cx="7" cy="11" r="2" /></svg>Inpatient &amp; Wards
+          </button>
+          <button class="nav-item" type="button" data-module="Laboratory">
+            <svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4 19a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-6-10V3" /></svg>Laboratory
+          </button>
+          <button class="nav-item" type="button" data-module="Pharmacy">
+            <svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-45 12 12)" /><path d="M8.5 8.5l7 7" /></svg>Pharmacy
+          </button>
+
+          <div class="nav-section">Administration</div>
+          <button class="nav-item" type="button" data-module="Billing">
+            <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 10h20M6 15h4" /></svg>Billing
+          </button>
+          <div class="nav-group" id="nav-admin">
+            <a class="nav-item" href="#/hospitals" data-route="hospitals" data-requires="USERS_ACCESS HOSPITALS_ADD IMAGING_FACILITIES_ADD PROCEDURE_CODES_VIEW PROCEDURE_CODES_EDIT DIAGNOSIS_CODES_VIEW DIAGNOSIS_CODES_EDIT INSURANCE_VIEW INSURANCE_EDIT ORDER_LISTS_EDIT">
+              <svg viewBox="0 0 24 24"><path d="M4 21V7l8-4 8 4v14" /><path d="M2 21h20M12 8v6M9 11h6M9 21v-3h6v3" /></svg>Hospitals
+            </a>
+            <button class="nav-item nav-parent" type="button" id="nav-users-roles" data-requires="USERS_ACCESS" aria-expanded="false" aria-controls="nav-users-roles-sub">
+              <svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z" /><path d="M9 12l2 2 4-4" /></svg>
+              <span class="nav-label">Users &amp; Roles</span>
+              <svg class="nav-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg>
+            </button>
+            <div class="nav-sub" id="nav-users-roles-sub" hidden>
+              <a class="nav-item nav-child" href="#/users" data-route="users">
+                <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4" /><path d="M2 21c0-4 3-6 7-6s7 2 7 6" /><path d="M16 4a4 4 0 0 1 0 8M22 21c0-3-2-5-5-6" /></svg>Users
+              </a>
+              <a class="nav-item nav-child" href="#/roles" data-route="roles">
+                <svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="7" rx="1.5" /><rect x="14" y="4" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>Roles
+              </a>
+            </div>
+          </div>
+          <button class="nav-item" type="button" data-module="Settings">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></svg>Settings
+          </button>
+        </nav>
+
+        <div class="sidebar-foot">
+          <span class="status-dot" id="foot-dot"></span>
+          <span id="foot-status">HScaleExpress</span>
+        </div>
+      </aside>
+      <div class="scrim" id="scrim" hidden></div>
+
+      <div class="main">
+        <header class="topbar">
+          <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
+            <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+          </button>
+          <div class="topbar-title">
+            <div class="crumb" id="page-crumb">HScale</div>
+            <h1 id="page-title">Dashboard</h1>
+          </div>
+          <div class="topbar-clock" id="clock" aria-live="off"></div>
+
+          <div class="user-menu">
+            <button class="user-btn" id="user-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="user-dropdown">
+              <span class="avatar" id="avatar">&nbsp;</span>
+              <span class="user-meta">
+                <span class="user-name" id="user-name">&nbsp;</span>
+                <span class="user-role" id="user-role">&nbsp;</span>
+              </span>
+              <svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" /></svg>
+            </button>
+            <div class="dropdown" id="user-dropdown" role="menu" hidden>
+              <div class="dropdown-head">
+                <div class="dropdown-name" id="dd-name"></div>
+                <div class="dropdown-sub" id="dd-username"></div>
+              </div>
+              <button type="button" role="menuitem" id="change-password">Change password</button>
+              <button type="button" role="menuitem" id="show-welcome">Show welcome</button>
+              <button type="button" role="menuitem" id="logout" class="danger">Sign out</button>
+            </div>
+          </div>
+        </header>
+
+        <main class="content" id="content">
+          <div class="view" id="view-dashboard">
+          <section class="hero-card">
+            <div>
+              <div class="hero-eyebrow" id="greeting">Hello</div>
+              <h2 id="hero-name">&nbsp;</h2>
+              <p id="hero-sub">Here is what's happening across HScale today.</p>
+            </div>
+            <div class="hero-date">
+              <div class="hero-day" id="hero-day"></div>
+              <div class="hero-full" id="hero-full"></div>
+            </div>
+          </section>
+
+          <section class="stats" aria-label="Summary">
+            <a class="stat stat-link" id="stat-patients" href="#/patients" data-requires="PATIENTS_ACCESS">
+              <div class="stat-icon teal"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4" /><path d="M2 21c0-4 3-6 7-6s7 2 7 6" /></svg></div>
+              <div>
+                <div class="stat-value" id="stat-patients-today">&mdash;</div>
+                <div class="stat-label">Registered today</div>
+                <div class="stat-sub" id="stat-patients-total"></div>
+              </div>
+            </a>
+            <article class="stat">
+              <div class="stat-icon blue"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg></div>
+              <div><div class="stat-value">&mdash;</div><div class="stat-label">Appointments</div></div>
+            </article>
+            <article class="stat">
+              <div class="stat-icon violet"><svg viewBox="0 0 24 24"><path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5" /></svg></div>
+              <div><div class="stat-value">&mdash;</div><div class="stat-label">Beds occupied</div></div>
+            </article>
+            <article class="stat">
+              <div class="stat-icon amber"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4 19a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-6-10V3" /></svg></div>
+              <div><div class="stat-value">&mdash;</div><div class="stat-label">Pending lab results</div></div>
+            </article>
+          </section>
+
+          <section class="panel patients-panel" id="patients-panel" data-requires="PATIENTS_ACCESS" hidden>
+            <div class="panel-head">
+              <h3>Patients</h3>
+              <div class="panel-actions">
+                <button type="button" class="btn btn-primary btn-sm" id="dash-register-patient" hidden>
+                  <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>Register patient
+                </button>
+                <a class="link-btn" href="#/patients">All patients &rarr;</a>
+              </div>
+            </div>
+            <form class="dash-search" id="dash-patient-search" role="search">
+              <label class="search-box">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /></svg>
+                <span class="sr-only">Find a patient</span>
+                <input id="dash-patient-q" type="search" placeholder="Find a patient by name, patient ID, phone or DOB…" autocomplete="off" />
+              </label>
+            </form>
+            <div class="dash-patient-stats" id="dash-patient-stats"></div>
+            <h4 class="dash-subhead">Recently updated</h4>
+            <ul class="dash-recent" id="dash-recent"></ul>
+          </section>
+
+          <div class="grid-2">
+            <section class="panel">
+              <div class="panel-head">
+                <h3>Modules</h3>
+                <span class="pill">Roadmap</span>
+              </div>
+              <div class="modules" id="modules"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head">
+                <h3>System status</h3>
+                <button class="link-btn" type="button" id="refresh-status">Refresh</button>
+              </div>
+              <dl class="status-list" id="status-list">
+                <div><dt>Service</dt><dd id="st-service">&hellip;</dd></div>
+                <div><dt>Version</dt><dd id="st-version">&hellip;</dd></div>
+                <div><dt>Listening on</dt><dd id="st-ports">&hellip;</dd></div>
+                <div><dt>Database</dt><dd id="st-db">&hellip;</dd></div>
+                <div><dt>SQL Server</dt><dd id="st-sql">&hellip;</dd></div>
+                <div><dt>Uptime</dt><dd id="st-uptime">&hellip;</dd></div>
+                <div><dt>Session expires</dt><dd id="st-session">&hellip;</dd></div>
+              </dl>
+            </section>
+          </div>
+          </div>
+
+          <section class="view" id="view-users" aria-labelledby="users-heading" hidden>
+            <div class="view-head">
+              <div>
+                <h2 id="users-heading">Users</h2>
+                <p class="view-sub">Users of the hospitals you have access to, grouped by hospital and then by the role they hold there. Choose a role to narrow the list, or select a user to view their profile.</p>
+              </div>
+              <div class="view-actions">
+                <label class="search-box">
+                  <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /></svg>
+                  <span class="sr-only">Search users</span>
+                  <input id="user-search" type="search" placeholder="Search name, username, email…" autocomplete="off" />
+                </label>
+                <button type="button" class="btn btn-primary" id="add-user" data-requires="USERS_EDIT">
+                  <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>Add user
+                </button>
+              </div>
+            </div>
+            <nav class="role-tabs" id="role-tabs" aria-label="Filter users by role"></nav>
+            <div id="users-body" aria-live="polite"></div>
+          </section>
+
+          <section class="view" id="view-roles" aria-labelledby="roles-heading" hidden>
+            <div class="view-head">
+              <div>
+                <h2 id="roles-heading">Roles</h2>
+                <p class="view-sub" id="roles-summary">Default roles: every new hospital starts with a copy of these.</p>
+              </div>
+              <div class="view-actions">
+                <button type="button" class="btn btn-primary" id="add-role" data-requires="SYSTEM_ADMIN">
+                  <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>Add role
+                </button>
+              </div>
+            </div>
+            <div class="roles-grid" id="roles-grid"></div>
+          </section>
+
+          <section class="view" id="view-hospitals" aria-labelledby="hospitals-heading" hidden>
+            <div class="view-head">
+              <div>
+                <h2 id="hospitals-heading">Hospitals</h2>
+                <p class="view-sub" id="hospitals-summary">Hospitals in HScale. Open one to manage its users and roles.</p>
+              </div>
+              <div class="view-actions">
+                <button type="button" class="btn btn-primary" id="add-hospital" data-requires="SYSTEM_ADMIN">
+                  <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>Add hospital
+                </button>
+              </div>
+            </div>
+            <div class="entity-grid" id="hospitals-grid"></div>
+          </section>
+
+          <section class="view" id="view-hospital" aria-labelledby="hospital-heading" hidden>
+            <a class="back-link" href="#/hospitals">
+              <svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>All hospitals
+            </a>
+            <div class="hospital-banner" id="hospital-banner">
+              <div class="hospital-banner-main">
+                <h2 id="hospital-heading">Hospital</h2>
+                <p class="view-sub" id="hospital-meta"></p>
+              </div>
+              <div class="view-actions">
+                <button type="button" class="btn btn-ghost" id="edit-hospital">Edit hospital</button>
+              </div>
+            </div>
+            <nav class="segmented" aria-label="Hospital sections">
+              <a class="segment" id="hospital-tab-users" href="#/">Users</a>
+              <a class="segment" id="hospital-tab-roles" href="#/">Roles</a>
+              <a class="segment" id="hospital-tab-imaging" href="#/">Imaging Centers</a>
+              <a class="segment" id="hospital-tab-procedures" href="#/">Procedure Codes</a>
+              <a class="segment" id="hospital-tab-diagnoses" href="#/">Diagnosis Codes</a>
+              <a class="segment" id="hospital-tab-insurance" href="#/">Insurance Companies</a>
+              <a class="segment" id="hospital-tab-statuses" href="#/">Order Statuses</a>
+              <a class="segment" id="hospital-tab-priorities" href="#/">Order Priorities</a>
+            </nav>
+
+            <div id="hospital-users-pane">
+              <div class="view-head compact">
+                <p class="view-sub">Users of this hospital, grouped by the role they hold <strong>here</strong>. Select a user to edit them.</p>
+                <div class="view-actions">
+                  <label class="search-box">
+                    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /></svg>
+                    <span class="sr-only">Search this hospital's users</span>
+                    <input id="hospital-user-search" type="search" placeholder="Search name, username, email…" autocomplete="off" />
+                  </label>
+                  <button type="button" class="btn btn-primary" id="hospital-add-user">
+                    <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>Add user
+                  </button>
+                </div>
+              </div>
+              <nav class="role-tabs" id="hospital-role-tabs" aria-label="Filter this hospital's users by role"></nav>
+              <div id="hospital-users-body" aria-live="polite"></div>
+            </div>
+
+            <div id="hospital-roles-pane" hidden>
+              <div class="view-head compact">
+                <p class="view-sub">This hospital's own roles. Adding or changing one here does not affect any other hospital.</p>
+                <div class="view-actions">
+                  <button type="button" class="btn btn-primary" id="hospital-add-role">
+                    <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>Add role
+                  </button>
+                </div>
+              </div>
+              <div class="roles-grid" id="hospital-roles-grid"></div>
+            </div>
+
+            <div id="hospital-imaging-pane" hidden>
+              <div class="view-head compact">
+                <p class="view-sub" id="imaging-summary">Imaging centers of this hospital and the modalities each one offers.</p>
+                <div class="view-actions">
+                  <button type="button" class="btn btn-primary" id="add-imaging-center">
+                    <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>Add imaging center
+                  </button>
+                </div>
+              </div>
+              <div class="entity-grid" id="imaging-grid"></div>
+            </div>
+
+            <div id="hospital-catalog-pane" hidden>
+              <div class="view-head compact">
+                <div>
+                  <p class="view-sub" id="catalog-intro"></p>
+                  <p class="view-sub catalog-summary" id="catalog-summary" aria-live="polite"></p>
+                </div>
+                <div class="view-actions">
+                  <select id="catalog-filter" class="filter-select"></select>
+                  <label class="search-box">
+                    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /></svg>
+                    <span class="sr-only" id="catalog-search-label">Search</span>
+                    <input id="catalog-search" type="search" autocomplete="off" aria-labelledby="catalog-search-label" />
+                  </label>
+                  <button type="button" class="btn btn-primary" id="catalog-add">
+                    <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg><span id="catalog-add-label">Add</span>
+                  </button>
+                </div>
+              </div>
+              <div id="catalog-body"></div>
+            </div>
+          </section>
+
+          <section class="view" id="view-orders" aria-labelledby="orders-heading" hidden>
+            <div class="view-head">
+              <div>
+                <h2 id="orders-heading">Orders</h2>
+                <p class="view-sub" id="orders-summary">Orders at the hospitals you have access to.</p>
+              </div>
+              <div class="view-actions">
+                <select id="order-hospital-filter" class="filter-select" aria-label="Hospital"></select>
+                <button type="button" class="btn btn-primary" id="new-order" hidden>
+                  <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>New order
+                </button>
+              </div>
+            </div>
+            <div class="orders-toolbar">
+              <label class="search-box">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /></svg>
+                <span class="sr-only">Search orders</span>
+                <input id="order-search" type="search" placeholder="Accession, patient, procedure…" autocomplete="off" />
+              </label>
+              <select id="order-range" class="filter-select" aria-label="Ordered">
+                <option value="today">Ordered today</option>
+                <option value="7d">Last 7 days</option>
+                <option value="30d" selected>Last 30 days</option>
+                <option value="90d">Last 90 days</option>
+                <option value="all">All dates</option>
+              </select>
+              <select id="order-group" class="filter-select" aria-label="Group by">
+                <option value="status">Group by status</option>
+                <option value="priority">Group by priority</option>
+                <option value="none">No grouping</option>
+              </select>
+              <button type="button" class="btn btn-ghost" id="order-columns">
+                <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M9 4v16M15 4v16" /></svg>Columns
+              </button>
+            </div>
+            <div id="orders-body" aria-live="polite"></div>
+          </section>
+
+          <section class="view" id="view-patients" aria-labelledby="patients-heading" hidden>
+            <div class="view-head">
+              <div>
+                <h2 id="patients-heading">Patients</h2>
+                <p class="view-sub" id="patients-summary">Patients registered at or seen in the hospitals you have access to.</p>
+              </div>
+              <div class="view-actions">
+                <select id="patient-hospital-filter" class="filter-select" aria-label="Filter by hospital" hidden></select>
+                <label class="search-box">
+                  <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /></svg>
+                  <span class="sr-only">Search patients</span>
+                  <input id="patient-search" type="search" placeholder="Name, patient ID, phone, DOB…" autocomplete="off" />
+                </label>
+                <button type="button" class="btn btn-primary" id="register-patient" hidden>
+                  <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>Register patient
+                </button>
+              </div>
+            </div>
+            <div id="patients-body" aria-live="polite"></div>
+          </section>
+
+        </main>
+      </div>
+    </div>
+
+    <!-- Welcome popup -->
+    <div class="modal-backdrop" id="welcome" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="welcome-title" aria-describedby="welcome-text">
+        <div class="modal-art" aria-hidden="true">
+          <div class="modal-avatar" id="welcome-avatar"></div>
+          <svg class="modal-pulse" viewBox="0 0 300 40" fill="none">
+            <path d="M0 20h100l10-14 12 28 12-34 10 30 8-10h148" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <div class="modal-body">
+          <div class="modal-eyebrow" id="welcome-greeting">Welcome</div>
+          <h2 id="welcome-title">Welcome to HScale</h2>
+          <p id="welcome-text"></p>
+          <ul class="modal-facts" id="welcome-facts"></ul>
+          <div class="modal-note" id="welcome-note" hidden></div>
+          <button type="button" class="btn btn-primary btn-block" id="welcome-close">Get started</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add / edit user and role drawer -->
+    <div class="drawer-backdrop" id="form-drawer-backdrop" hidden></div>
+    <aside class="drawer drawer-wide" id="form-drawer" role="dialog" aria-modal="true" aria-labelledby="form-drawer-title" hidden>
+      <header class="drawer-head">
+        <div class="drawer-title">
+          <h2 id="form-drawer-title"></h2>
+          <div class="drawer-sub" id="form-drawer-sub"></div>
+        </div>
+        <button type="button" class="icon-btn" id="form-drawer-close" aria-label="Close">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </header>
+      <div class="drawer-body" id="form-drawer-body"></div>
+    </aside>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <script src="/js/forms.js"></script>
+    <script src="/js/directory.js"></script>
+    <script src="/js/catalogs.js"></script>
+    <script src="/js/patients.js"></script>
+    <script src="/js/orders.js"></script>
+    <script src="/js/app.js"></script>
+  </body>
+</html>
