@@ -4,6 +4,7 @@ const express = require('express');
 const rateLimit = require('express-rate-limit');
 const config = require('../config');
 const authService = require('../services/auth.service');
+const updateCheck = require('../services/update-check.service');
 const { requireAuth } = require('../middleware/auth');
 const { asyncHandler } = require('../middleware/errors');
 
@@ -42,6 +43,7 @@ router.post(
       ...cookieOptions(req),
       maxAge: config.auth.sessionHours * 60 * 60 * 1000,
     });
+    updateCheck.checkOnLogin();
     const { passwordChangedAt, ...user } = profile;
     res.json({ user });
   })

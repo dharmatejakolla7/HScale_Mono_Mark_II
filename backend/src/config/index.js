@@ -68,4 +68,13 @@ module.exports = {
   documents: {
     maxFileMb: int('DOCUMENT_MAX_MB', 25),
   },
+
+  // The update banner compares this instance with the pull requests merged into this GitHub branch.
+  updates: {
+    repo: /^[\w.-]+\/[\w.-]+$/.test(process.env.UPDATE_REPO || '') ? process.env.UPDATE_REPO : 'dharmatejakolla7/HScale_Mono_Mark_II',
+    branch: /^[\w./-]+$/.test(process.env.UPDATE_BRANCH || '') ? process.env.UPDATE_BRANCH : 'main',
+    cacheMinutes: Math.max(1, int('UPDATE_CHECK_CACHE_MINUTES', 10)),
+    // Testing only: pretend this many merged PRs are waiting, without calling GitHub.
+    simulate: Math.min(50, Math.max(0, int('UPDATE_CHECK_SIMULATE', 0))),
+  },
 };

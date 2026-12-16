@@ -323,6 +323,45 @@ Every table with `LASTUPDATEUSERID` also has `LASTUPDATEUSER` (`NVARCHAR(100)`),
 - `dbo.usp_OrderResults_Receive` sets `LASTUPDATEUSER` to the sending application when it moves an order to
   Reported, so that change is attributed to it.
 
+## Update popup (`034_system_version.sql`)
+
+When a user signs in, the app checks GitHub (public API, no token) for pull requests merged into `main` after the
+version this instance has applied, and, if there are any, shows an update popup right after the Welcome popup (before a forced password change).
+
+- **Version of an instance:** the single row of `dbo.SystemVersion` (`LastAppliedPrNumber`, `LastAppliedCommitSha`).
+  `0` means nothing applied yet, so a new or old instance shows every merged PR. The app login can only read the table;
+  the future update step will write it. `VERSION.json` ships the same two values in the code; at startup a mismatch is
+  logged, and HSCALEADMIN sees it in the update payload (`drift`).
+- **When it checks:** only at sign-in, and at most once per 10 minutes for the whole server (`UPDATE_CHECK_CACHE_MINUTES`).
+  A failed check never blocks sign-in; the previous result is kept and retried after 2 minutes. Only PRs merged into
+  `main` count, so a commit pushed straight to `main` shows no popup.
+- **Who sees what:** every user sees "A system update is available" with a "Got it" button.
+  HSCALEADMIN also sees the PR list and the **Update now** button (see *Updating from the app* below).
+  `GET /api/system/updates` only returns the change list to HSCALEADMIN.
+- **Settings** (`.env`, all optional): `UPDATE_REPO`, `UPDATE_BRANCH`, `UPDATE_CHECK_CACHE_MINUTES`, and for testing
+  `UPDATE_CHECK_SIMULATE=2` (pretend 2 merged PRs are waiting, no GitHub call). Remove the simulate line afterwards.
+- Tests: `npm test`.
+
+## Updating from the app
+
+**Update now** (HSCALEADMIN only) starts an on-demand Windows task, because an update has to stop the service and back up the
+database, which the service account cannot do. Set it up once, from an elevated PowerShell in the install folder:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\install-update-task.ps1          # runs while you are signed in to Windows
+powershell -ExecutionPolicy Bypass -File tools\install-update-task.ps1 -StorePassword   # also runs when signed out
+```
+
+The task runs `node tools\update.js --apply` as you: download the newest merged release, check it (install, syntax, tests,
+migration preview), stop the service, back up the database, swap the code, run migrations, start, health-check. If any step
+after the stop fails, the old code and (if migrations had started) the database backup are put back. The page shows
+progress, then reloads when the service is back. Progress is in `<install>_Updates\status.json`, the log in `update.log`.
+
+- By hand: `node tools\update.js --dry-run` (checks only), `--apply` (elevated), `--rollback` (undo the last update).
+- An update is refused, with nothing changed, when the checks fail, the release is older than the install
+  (`--allow-older`), or a migration contains DROP/ALTER/TRUNCATE-style statements (`--accept-risky`). `--force` reinstalls the same commit.
+- `.env`, `certs`, `storage` and `logs` are never replaced.
+
 ## Windows service
 
 From an **Administrator** terminal:

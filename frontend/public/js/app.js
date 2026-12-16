@@ -123,7 +123,7 @@
   function closeWelcome() {
     $('welcome').hidden = true;
     if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
-    if (currentUser?.mustChangePassword) openChangePassword(true);
+    showUpdatePopupOrContinue();
   }
 
   function openChangePassword(forced = false) {
@@ -340,6 +340,167 @@
 
   $('refresh-status').addEventListener('click', loadStatus);
 
+  /* ---------- Update popup ---------- */
+
+  // Started at sign-in (the welcome popup); the popup opens when the welcome popup is closed.
+  let updateStatusPromise = null;
+
+  function startUpdateCheck() {
+    updateStatusPromise = api('/api/system/updates')
+      .then((res) => (res.ok ? res.json() : null))
+      .catch(() => null);
+  }
+
+  function continueAfterPopups() {
+    if (currentUser?.mustChangePassword) openChangePassword(true);
+  }
+
+  async function showUpdatePopupOrContinue() {
+    const pending = updateStatusPromise;
+    updateStatusPromise = null;
+    const status = pending ? await pending : null;
+    if (status?.available) openUpdatePopup(status);
+    else continueAfterPopups();
+  }
+
+  function updateChangeItem(c) {
+    const li = document.createElement('li');
+    const label = `#${c.number} ${c.title}`;
+    if (c.url) {
+      const a = document.createElement('a');
+      a.href = c.url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = label;
+      li.append(a);
+    } else {
+      li.textContent = label;
+    }
+    return li;
+  }
+
+  function openUpdatePopup(status) {
+    const admin = status.canUpdate;
+    const countText = status.truncated ? `${status.count}+` : String(status.count);
+    $('update-title').textContent = admin
+      ? `${countText} ${status.count === 1 ? 'update' : 'updates'} available`
+      : 'A system update is available';
+    $('update-text').textContent = admin
+      ? 'New features or fixes were merged on GitHub. Update HScale when you are ready.'
+      : 'New features or fixes are ready for HScale. Please contact your administrator to update.';
+
+    const changes = admin ? status.changes || [] : [];
+    const list = $('update-list');
+    list.replaceChildren(...changes.map(updateChangeItem));
+    if (changes.length && status.count > changes.length) {
+      const more = document.createElement('li');
+      more.textContent = `and ${status.count - changes.length} more`;
+      list.append(more);
+    }
+    list.hidden = changes.length === 0;
+
+    $('update-now').hidden = !admin;
+    $('update-later').textContent = admin ? 'Remind me later' : 'Got it';
+    $('update-later').classList.toggle('btn-primary', !admin);
+    $('update-later').classList.toggle('btn-ghost', admin);
+    $('update-popup').hidden = false;
+    (admin ? $('update-now') : $('update-later')).focus();
+  }
+
+  function closeUpdatePopup() {
+    $('update-popup').hidden = true;
+    continueAfterPopups();
+  }
+
+  $('update-later').addEventListener('click', closeUpdatePopup);
+  /* The update itself runs in a Windows task. This page starts it, then watches until the service is back. */
+  let updateWatch = null;
+
+  function showUpdateRun(text, { done = false, title } = {}) {
+    $('update-popup').hidden = true;
+    $('update-run').hidden = false;
+    if (title) $('update-run-title').textContent = title;
+    $('update-run-text').textContent = text;
+    $('update-run-close').hidden = !done;
+    if (done) $('update-run-close').focus();
+  }
+
+  function stopUpdateWatch() {
+    clearInterval(updateWatch);
+    updateWatch = null;
+  }
+
+  function watchUpdate() {
+    const startedAt = Date.now();
+    let wentDown = false;
+    let busy = false;
+    updateWatch = setInterval(async () => {
+      if (busy) return;
+      busy = true;
+      try {
+        let status = null;
+        try {
+          const res = await fetch('/api/system/update-status', { credentials: 'same-origin', cache: 'no-store' });
+          if (res.status === 401) { window.location.replace('/'); return; }
+          if (res.ok) status = await res.json();
+        } catch { /* the service is restarting */ }
+
+        if (!status) {
+          wentDown = true;
+          showUpdateRun('HScale is restarting. This page reloads when it is ready.');
+        } else if (status.phase === 'failed') {
+          stopUpdateWatch();
+          showUpdateRun(status.message || 'The update did not finish.', { done: true, title: 'Update did not finish' });
+        } else if (status.phase === 'done') {
+          stopUpdateWatch();
+          window.location.replace('/');
+        } else if (status.phase === 'queued' && Date.now() - startedAt > 3 * 60 * 1000) {
+          stopUpdateWatch();
+          showUpdateRun('The update did not start. Check that the HScaleUpdate task exists and that its account is signed in to Windows.', { done: true, title: 'Update did not start' });
+        } else if (!wentDown) {
+          showUpdateRun(status.message || 'Working on it.');
+        }
+      } finally {
+        busy = false;
+      }
+    }, 3000);
+  }
+
+  $('update-run-close').addEventListener('click', () => {
+    $('update-run').hidden = true;
+    continueAfterPopups();
+  });
+
+  $('update-now').addEventListener('click', async () => {
+    $('update-now').disabled = true;
+    try {
+      const res = await api('/api/system/update', { method: 'POST' });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        toast(body.error?.message || 'The update could not be started.');
+        return;
+      }
+      showUpdateRun('Starting the update. Please keep this page open; HScale will be unavailable for a minute or two.');
+      watchUpdate();
+    } catch {
+      toast('The update could not be started.');
+    } finally {
+      $('update-now').disabled = false;
+    }
+  });
+  $('update-popup').addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) closeUpdatePopup();
+  });
+  $('update-popup').addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeUpdatePopup();
+    if (e.key === 'Tab') {
+      const buttons = [$('update-now'), $('update-later')].filter((b) => !b.hidden);
+      const i = buttons.indexOf(document.activeElement);
+      e.preventDefault();
+      buttons[(i + (e.shiftKey ? buttons.length - 1 : 1)) % buttons.length].focus();
+    }
+  });
+
   /* ---------- Boot ---------- */
 
   async function boot() {
@@ -383,6 +544,7 @@
     const params = new URLSearchParams(window.location.search);
     if (params.has('welcome')) {
       history.replaceState(null, '', `/app${window.location.hash}`);
+      startUpdateCheck();
       openWelcome();
     } else if (currentUser.mustChangePassword) {
       openChangePassword(true);

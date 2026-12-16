@@ -7,6 +7,7 @@ const logger = require('./utils/logger');
 const { createApp } = require('./app');
 const { ensureCertificate } = require('./utils/certificate');
 const { getPool, closePool } = require('./db/pool');
+const updateCheck = require('./services/update-check.service');
 
 function listen(server, port, label) {
   return new Promise((resolve, reject) => {
@@ -28,7 +29,10 @@ async function start() {
   ];
 
   getPool()
-    .then(() => logger.info(`Connected to SQL Server ${config.db.server}:${config.db.port}/${config.db.database}`))
+    .then(() => {
+      logger.info(`Connected to SQL Server ${config.db.server}:${config.db.port}/${config.db.database}`);
+      return updateCheck.logDriftAtStartup();
+    })
     .catch((err) => logger.error('Initial database connection failed; will retry on next request', err));
 
   let stopping = false;

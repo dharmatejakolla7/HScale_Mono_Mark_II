@@ -416,6 +416,52 @@
       </div>
     </div>
 
+    <!-- Update popup: shown after the welcome popup when sign-in finds updates on GitHub -->
+    <div class="modal-backdrop" id="update-popup" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="update-title" aria-describedby="update-text">
+        <div class="modal-art" aria-hidden="true">
+          <div class="modal-avatar modal-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 4v10M8 10l4 4 4-4M5 19h14" /></svg>
+          </div>
+          <svg class="modal-pulse" viewBox="0 0 300 40" fill="none">
+            <path d="M0 20h100l10-14 12 28 12-34 10 30 8-10h148" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <div class="modal-body">
+          <div class="modal-eyebrow">System update</div>
+          <h2 id="update-title"></h2>
+          <p id="update-text"></p>
+          <ul class="modal-facts update-list" id="update-list" hidden></ul>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-primary btn-block" id="update-now" hidden>Update now</button>
+            <button type="button" class="btn btn-ghost btn-block" id="update-later">Remind me later</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Update progress -->
+    <div class="modal-backdrop" id="update-run" hidden>
+      <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="update-run-title" aria-describedby="update-run-text">
+        <div class="modal-art" aria-hidden="true">
+          <div class="modal-avatar modal-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 4v10M8 10l4 4 4-4M5 19h14" /></svg>
+          </div>
+          <svg class="modal-pulse" viewBox="0 0 300 40" fill="none">
+            <path d="M0 20h100l10-14 12 28 12-34 10 30 8-10h148" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <div class="modal-body">
+          <div class="modal-eyebrow">System update</div>
+          <h2 id="update-run-title">Updating HScale</h2>
+          <p id="update-run-text" aria-live="polite"></p>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-primary btn-block" id="update-run-close" hidden>Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Add / edit user and role drawer -->
     <div class="drawer-backdrop" id="form-drawer-backdrop" hidden></div>
     <aside class="drawer drawer-wide" id="form-drawer" role="dialog" aria-modal="true" aria-labelledby="form-drawer-title" hidden>

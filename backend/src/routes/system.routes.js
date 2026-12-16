@@ -5,6 +5,9 @@ const config = require('../config');
 const { getPool } = require('../db/pool');
 const { requireAuth } = require('../middleware/auth');
 const { asyncHandler } = require('../middleware/errors');
+const updateCheck = require('../services/update-check.service');
+const updateRunner = require('../services/update-runner.service');
+const { HttpError } = require('../utils/http-errors');
 
 const router = express.Router();
 
@@ -58,6 +61,40 @@ router.get(
       database: await databaseInfo(),
       serverTime: new Date(),
     });
+  })
+);
+
+// Answers from the last GitHub check, which sign-in starts. Details and the update button are for HSCALEADMIN only.
+router.get(
+  '/system/updates',
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    res.set('Cache-Control', 'no-store').json(await updateCheck.getStatus(req.user));
+  })
+);
+
+function requireUpdateAdmin(req, res, next) {
+  if (req.user.username !== 'HSCALEADMIN') return next(new HttpError(403, 'FORBIDDEN', 'Only HSCALEADMIN can update the system.'));
+  return next();
+}
+
+// Starts the elevated Windows task that installs the update. The answer comes back before the service is stopped.
+router.post(
+  '/system/update',
+  requireAuth,
+  requireUpdateAdmin,
+  asyncHandler(async (req, res) => {
+    updateRunner.start();
+    res.status(202).json({ started: true });
+  })
+);
+
+router.get(
+  '/system/update-status',
+  requireAuth,
+  requireUpdateAdmin,
+  asyncHandler(async (req, res) => {
+    res.set('Cache-Control', 'no-store').json(updateRunner.status());
   })
 );
 
