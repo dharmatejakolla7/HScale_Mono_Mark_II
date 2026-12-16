@@ -10,7 +10,7 @@
     "db:backup": "node database/backup.js",
     "start": "node backend/src/server.js",
     "dev": "node --watch backend/src/server.js",
-    "test": "node --test backend/test/update-check.test.js backend/test/migrate.test.js backend/test/backup.test.js backend/test/update.test.js backend/test/apply-update.test.js backend/test/update-status.test.js",
+    "test": "node --test backend/test/update-check.test.js backend/test/migrate.test.js backend/test/backup.test.js backend/test/update.test.js backend/test/apply-update.test.js backend/test/update-status.test.js backend/test/patient-columns.test.js",
     "service:install": "node service/install.js",
     "service:uninstall": "node service/uninstall.js"
   },

@@ -562,15 +562,15 @@
 
   /** Sections shared by Register and Edit. Add a field here plus its column/rule on the server. */
   function patientSections(L) {
-    const { field, input, group } = kit;
+    const { field, input, suggestInput, group } = kit;
     return [
       group(
         'Demographics',
-        field('Prefix', input('prefix', { maxlength: '20', placeholder: 'e.g. Mr.' })),
+        field('Prefix', suggestInput('prefix', 'prefix', { maxlength: '20', placeholder: 'e.g. Mr.' })),
         field('First name', input('firstName', { maxlength: '100' }), { required: true }),
         field('Middle name', input('middleName', { maxlength: '100' })),
         field('Last name', input('lastName', { maxlength: '100' }), { required: true }),
-        field('Suffix', input('suffix', { maxlength: '20', placeholder: 'e.g. Jr.' })),
+        field('Suffix', suggestInput('suffix', 'suffix', { maxlength: '20', placeholder: 'e.g. Jr.' })),
         field('Date of birth', input('dateOfBirth', { type: 'date', min: '1900-01-01', max: new Date().toISOString().slice(0, 10) })),
         field('Sex', named(opt(L.sexes, 'Not specified'), 'sex')),
         field('Marital status', named(opt(L.maritalStatuses, 'Not specified'), 'maritalStatus')),
@@ -592,24 +592,39 @@
         field('City', input('city', { maxlength: '100' })),
         field('State / Province', input('stateProvince', { maxlength: '100' })),
         field('Postal code', input('postalCode', { maxlength: '20' })),
-        field('Country', input('country', { maxlength: '100' }))
+        field('Country', suggestInput('country', 'country', { maxlength: '100' }))
       ),
       group(
         'Guarantor',
-        field('Name', input('guarantorName', { maxlength: '150', placeholder: 'Person responsible for the bill' })),
+        field('Prefix', suggestInput('guarantorPrefix', 'prefix', { maxlength: '20', placeholder: 'e.g. Mr.' })),
+        field('First name', input('guarantorFirstName', { maxlength: '100' })),
+        field('Middle name', input('guarantorMiddleName', { maxlength: '100' })),
+        field('Last name', input('guarantorLastName', { maxlength: '100' })),
+        field('Suffix', suggestInput('guarantorSuffix', 'suffix', { maxlength: '20', placeholder: 'e.g. Jr.' })),
         field('Relationship to patient', input('guarantorRelationship', { maxlength: '50', placeholder: 'e.g. Self, Parent' })),
         field('Phone', input('guarantorPhone', { type: 'tel', maxlength: '30' })),
         field('Email', input('guarantorEmail', { type: 'email', maxlength: '256' })),
         field('Address', input('guarantorAddressLine1', { maxlength: '200' }), { wide: true }),
         field('City', input('guarantorCity', { maxlength: '100' })),
         field('State / Province', input('guarantorStateProvince', { maxlength: '100' })),
-        field('Postal code', input('guarantorPostalCode', { maxlength: '20' }))
+        field('Postal code', input('guarantorPostalCode', { maxlength: '20' })),
+        field('Country', suggestInput('guarantorCountry', 'country', { maxlength: '100' }))
       ),
       group(
         'Emergency contact',
-        field('Name', input('emergencyContactName', { maxlength: '150' }), { wide: true }),
+        field('Prefix', suggestInput('emergencyContactPrefix', 'prefix', { maxlength: '20', placeholder: 'e.g. Mr.' })),
+        field('First name', input('emergencyContactFirstName', { maxlength: '100' })),
+        field('Middle name', input('emergencyContactMiddleName', { maxlength: '100' })),
+        field('Last name', input('emergencyContactLastName', { maxlength: '100' })),
+        field('Suffix', suggestInput('emergencyContactSuffix', 'suffix', { maxlength: '20', placeholder: 'e.g. Jr.' })),
         field('Relationship', input('emergencyContactRelationship', { maxlength: '50' })),
-        field('Phone', input('emergencyContactPhone', { type: 'tel', maxlength: '30' }))
+        field('Phone', input('emergencyContactPhone', { type: 'tel', maxlength: '30' })),
+        field('Email', input('emergencyContactEmail', { type: 'email', maxlength: '256' })),
+        field('Address', input('emergencyContactAddressLine1', { maxlength: '200' }), { wide: true }),
+        field('City', input('emergencyContactCity', { maxlength: '100' })),
+        field('State / Province', input('emergencyContactStateProvince', { maxlength: '100' })),
+        field('Postal code', input('emergencyContactPostalCode', { maxlength: '20' })),
+        field('Country', suggestInput('emergencyContactCountry', 'country', { maxlength: '100' }))
       ),
       group(
         'Patient notes',
