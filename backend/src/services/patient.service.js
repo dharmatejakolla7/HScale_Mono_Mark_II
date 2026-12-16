@@ -124,7 +124,11 @@ const PATIENT_RULES = {
   stateProvince: plain('stateProvince', 'State / Province', 100),
   postalCode: plain('postalCode', 'Postal code', 20),
   country: plain('country', 'Country', 100),
-  guarantorName: plain('guarantorName', 'Guarantor name', 150),
+  guarantorPrefix: personName('guarantorPrefix', 'Guarantor prefix', 20),
+  guarantorFirstName: personName('guarantorFirstName', 'Guarantor first name', 100),
+  guarantorMiddleName: personName('guarantorMiddleName', 'Guarantor middle name', 100),
+  guarantorLastName: personName('guarantorLastName', 'Guarantor last name', 100),
+  guarantorSuffix: personName('guarantorSuffix', 'Guarantor suffix', 20),
   guarantorRelationship: plain('guarantorRelationship', 'Relationship to patient', 50),
   guarantorPhone: phone('guarantorPhone', 'Guarantor phone'),
   guarantorEmail: email('guarantorEmail', 'Guarantor email'),
@@ -132,9 +136,20 @@ const PATIENT_RULES = {
   guarantorCity: plain('guarantorCity', 'Guarantor city', 100),
   guarantorStateProvince: plain('guarantorStateProvince', 'Guarantor state / province', 100),
   guarantorPostalCode: plain('guarantorPostalCode', 'Guarantor postal code', 20),
-  emergencyContactName: plain('emergencyContactName', 'Emergency contact name', 150),
+  guarantorCountry: plain('guarantorCountry', 'Guarantor country', 100),
+  emergencyContactPrefix: personName('emergencyContactPrefix', 'Emergency contact prefix', 20),
+  emergencyContactFirstName: personName('emergencyContactFirstName', 'Emergency contact first name', 100),
+  emergencyContactMiddleName: personName('emergencyContactMiddleName', 'Emergency contact middle name', 100),
+  emergencyContactLastName: personName('emergencyContactLastName', 'Emergency contact last name', 100),
+  emergencyContactSuffix: personName('emergencyContactSuffix', 'Emergency contact suffix', 20),
   emergencyContactRelationship: plain('emergencyContactRelationship', 'Relationship', 50),
   emergencyContactPhone: phone('emergencyContactPhone', 'Emergency contact phone'),
+  emergencyContactEmail: email('emergencyContactEmail', 'Emergency contact email'),
+  emergencyContactAddressLine1: plain('emergencyContactAddressLine1', 'Emergency contact address', 200),
+  emergencyContactCity: plain('emergencyContactCity', 'Emergency contact city', 100),
+  emergencyContactStateProvince: plain('emergencyContactStateProvince', 'Emergency contact state / province', 100),
+  emergencyContactPostalCode: plain('emergencyContactPostalCode', 'Emergency contact postal code', 20),
+  emergencyContactCountry: plain('emergencyContactCountry', 'Emergency contact country', 100),
   patientNotes: (f) => f.text('patientNotes', 'Patient notes', { max: 4000, multiline: true }),
 };
 
@@ -495,6 +510,8 @@ const FIELD_LABELS = {
   guarantorAddressLine1: 'Guarantor address',
   guarantorStateProvince: 'Guarantor state / province',
   emergencyContactRelationship: 'Emergency contact relationship',
+  emergencyContactAddressLine1: 'Emergency contact address',
+  emergencyContactStateProvince: 'Emergency contact state / province',
 };
 const OTHER_COLUMN_LABELS = { PatientId: 'Patient ID', IssuerOfPatientId: 'Issuer of patient ID' };
 
