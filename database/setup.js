@@ -14,26 +14,15 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { spawnSync } = require('child_process');
-const bcrypt = require('bcryptjs');
+const { parseEnv, settingsFromEnv, runSqlFile, apply } = require('./migrate');
 
 const ROOT = path.resolve(__dirname, '..');
 const ENV_PATH = path.join(ROOT, '.env');
 const ENV_EXAMPLE = path.join(ROOT, '.env.example');
-const SCRIPTS_DIR = path.join(__dirname, 'scripts');
 const DEMO_DIR = path.join(__dirname, 'demo');
 
 const ADMIN_USERNAME = 'HSCALEADMIN';
 const ADMIN_DEFAULT_PASSWORD = 'HSCALEADMIN';
-
-function parseEnv(text) {
-  const values = {};
-  for (const line of text.split(/\r?\n/)) {
-    const match = /^\s*([A-Z0-9_]+)\s*=(.*)$/.exec(line);
-    if (match) values[match[1]] = match[2].trim();
-  }
-  return values;
-}
 
 function setEnvValue(text, key, value) {
   const pattern = new RegExp(`^${key}=.*$`, 'm');
@@ -55,19 +44,6 @@ function ensureEnvFile() {
   return parseEnv(text);
 }
 
-function runSqlFile(server, file, variables) {
-  const args = ['-S', server, '-E', '-C', '-b', '-I', '-i', file];
-  for (const [key, value] of Object.entries(variables)) args.push('-v', `${key}=${value}`);
-
-  const result = spawnSync('sqlcmd', args, { encoding: 'utf8', windowsHide: true });
-  if (result.error) {
-    throw new Error(`Could not run sqlcmd (${result.error.message}). Install the SQL Server command line tools.`);
-  }
-  const output = `${result.stdout || ''}${result.stderr || ''}`.trim();
-  if (output) console.log(output.replace(/^/gm, '    '));
-  if (result.status !== 0) throw new Error(`${path.basename(file)} failed (sqlcmd exit code ${result.status}).`);
-}
-
 function main() {
   const resetAdmin = process.argv.includes('--reset-admin');
   const addDemo = process.argv.includes('--demo-users');
@@ -78,25 +54,10 @@ function main() {
   const env = ensureEnvFile();
   console.log(`  .env ready (${ENV_PATH})`);
 
-  const server = env.SQLCMD_SERVER || '.\\SQLEXPRESS';
-  const variables = {
-    DB_NAME: env.DB_NAME || 'HScale',
-    APP_LOGIN: env.DB_USER || 'hscale_app',
-    APP_PASSWORD: env.DB_PASSWORD,
-    ADMIN_HASH: bcrypt.hashSync(ADMIN_DEFAULT_PASSWORD, 12),
-    RESET_ADMIN: resetAdmin ? '1' : '0',
-    // Hash of random bytes that are thrown away, so demo accounts have no usable password.
-    DEMO_HASH: bcrypt.hashSync(crypto.randomBytes(32).toString('hex'), 12),
-  };
+  const { server, dbName, variables } = settingsFromEnv(env, { resetAdmin });
 
-  const files = fs
-    .readdirSync(SCRIPTS_DIR)
-    .filter((f) => f.endsWith('.sql'))
-    .sort();
-  for (const file of files) {
-    console.log(`  Running ${file} on ${server}`);
-    runSqlFile(server, path.join(SCRIPTS_DIR, file), variables);
-  }
+  // Tracks which scripts ran; an install made before tracking existed is re-run in full (the scripts are idempotent).
+  apply({ server, dbName, variables, runAllIfUntracked: true, rerun: resetAdmin ? ['004_seed.sql'] : [] });
 
   const demoScript = addDemo ? 'demo_users.sql' : removeDemo ? 'demo_users_remove.sql' : null;
   if (demoScript) {
