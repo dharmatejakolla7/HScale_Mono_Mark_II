@@ -8,3 +8,4 @@ backend/src/daemon/
 storage/
 # Holds the Mirth database password
 DatabaseUserForMirth.txt
+backend/src/daemon/
