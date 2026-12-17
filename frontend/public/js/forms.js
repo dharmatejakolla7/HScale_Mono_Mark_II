@@ -471,6 +471,54 @@
     });
   }
 
+  /** Opens a document (PDF, image, or a TIFF notice) in a large dialog over the current screen. */
+  function viewDocument({ title, url, mimeType }) {
+    const previous = document.activeElement;
+    const titleId = `vd-${++fieldSeq}`;
+    const closeBtn = el('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: 'Close' });
+    const body =
+      mimeType === 'application/pdf'
+        ? el('iframe', { src: url, title, class: 'doc-modal-frame' })
+        : mimeType === 'image/tiff'
+          ? el('p', { class: 'muted doc-modal-note', text: 'TIFF scans cannot be shown in the browser. Use Download to open it.' })
+          : el('img', { src: url, alt: title, class: 'doc-modal-image' });
+    const dialog = el(
+      'div',
+      { class: 'modal-backdrop doc-modal-backdrop' },
+      el(
+        'div',
+        { class: 'doc-modal', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': titleId },
+        el(
+          'div',
+          { class: 'doc-modal-head' },
+          el('strong', { id: titleId, text: title }),
+          el(
+            'div',
+            { class: 'doc-modal-actions' },
+            el('a', { class: 'btn btn-ghost btn-sm', href: url, target: '_blank', rel: 'noopener', text: 'Open in new tab' }),
+            el('a', { class: 'btn btn-ghost btn-sm', href: `${url}?download=1`, text: 'Download' }),
+            closeBtn
+          )
+        ),
+        el('div', { class: 'doc-modal-body' }, body)
+      )
+    );
+    function close() {
+      dialog.remove();
+      if (previous && document.contains(previous)) previous.focus();
+    }
+    closeBtn.addEventListener('click', close);
+    dialog.addEventListener('mousedown', (e) => {
+      if (e.target === dialog) close();
+    });
+    dialog.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      if (e.key === 'Escape') close();
+    });
+    document.body.append(dialog);
+    closeBtn.focus();
+  }
+
   async function deleteRecord(form, { path, version, label }) {
     const btn = form.querySelector('.btn-danger-ghost');
     btn.disabled = true;
@@ -1647,6 +1695,6 @@
     openEditUserPrivileges,
     close: () => close(true),
     // Building blocks for other screens' forms (patients), so they share change tracking and validation.
-    kit: { el, field, input, suggestInput, select, group, readOnlyGroup, formShell, wireForm, fillValues, open, showLoading, showLoadError, confirmDialog, makeReadOnly, sendJson, getJson, showFormAlert, isDirty: () => Boolean(active?.isDirty()) },
+    kit: { el, field, input, suggestInput, select, group, readOnlyGroup, formShell, wireForm, fillValues, open, showLoading, showLoadError, confirmDialog, viewDocument, makeReadOnly, sendJson, getJson, showFormAlert, isDirty: () => Boolean(active?.isDirty()) },
   };
 })();

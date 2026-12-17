@@ -1002,7 +1002,6 @@
       return;
     }
     const perms = patient.permissions;
-    const viewer = kit.el('div', { class: 'doc-viewer', hidden: true });
 
     const list = docs.length
       ? kit.el(
@@ -1011,18 +1010,7 @@
           docs.map((d) => {
             const url = `/api/patients/${patient.id}/documents/${d.id}/file`;
             const view = kit.el('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: 'View' });
-            view.addEventListener('click', () => {
-              viewer.hidden = false;
-              viewer.replaceChildren(
-                kit.el('div', { class: 'doc-viewer-head' }, kit.el('strong', { text: d.title }), kit.el('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: 'Close', onclick: () => (viewer.hidden = true) })),
-                d.mimeType === 'application/pdf'
-                  ? kit.el('iframe', { src: url, title: d.title, class: 'doc-frame' })
-                  : d.mimeType === 'image/tiff'
-                    ? kit.el('p', { class: 'muted', text: 'TIFF scans cannot be shown in the browser. Use Download to open it.' })
-                    : kit.el('img', { src: url, alt: d.title, class: 'doc-image' })
-              );
-              viewer.scrollIntoView({ block: 'nearest' });
-            });
+            view.addEventListener('click', () => kit.viewDocument({ title: d.title, url, mimeType: d.mimeType }));
             const download = kit.el('a', { class: 'btn btn-ghost btn-sm', href: `${url}?download=1`, text: 'Download' });
             const remove = perms.deleteDocuments ? kit.el('button', { type: 'button', class: 'btn btn-danger-ghost btn-sm', text: 'Delete' }) : null;
             remove?.addEventListener('click', async () => {
@@ -1060,8 +1048,7 @@
       tabs,
       banner,
       perms.addDocuments ? uploadForm(patient, L) : null,
-      kit.el('section', { class: 'detail-section' }, kit.el('h3', { text: `Documents (${docs.length})` }), list),
-      viewer
+      kit.el('section', { class: 'detail-section' }, kit.el('h3', { text: `Documents (${docs.length})` }), list)
     );
     kit.open(name, subtitle, shell);
   }

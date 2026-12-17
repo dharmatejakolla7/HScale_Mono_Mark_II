@@ -1135,7 +1135,7 @@
   const formatSize = (b) => (b < 1024 ? `${b} B` : b < 1048576 ? `${(b / 1024).toFixed(0)} KB` : `${(b / 1048576).toFixed(1)} MB`);
   let docLookups = null;
 
-  /** Documents attached to the order, an upload form, and an inline viewer. A Report upload becomes the order's result. */
+  /** Documents attached to the order, an upload form, and a popup viewer. A Report upload becomes the order's result. */
   async function openDocuments(orderId) {
     kit.showLoading('Order documents');
     let order;
@@ -1151,7 +1151,6 @@
     if ($('form-drawer').hidden) return;
     const perms = order.permissions;
     const base = `/api/orders/${encodeURIComponent(order.id)}/documents`;
-    const viewer = kit.el('div', { class: 'doc-viewer', hidden: true });
 
     const list = !perms.viewDocuments
       ? kit.el('p', { class: 'muted', text: 'You can add documents to this order but not open them. Viewing needs "Can view order documents" at this hospital.' })
@@ -1166,18 +1165,7 @@
                 type: 'button',
                 class: 'btn btn-ghost btn-sm',
                 text: 'View',
-                onclick: () => {
-                  viewer.hidden = false;
-                  viewer.replaceChildren(
-                    kit.el('div', { class: 'doc-viewer-head' }, kit.el('strong', { text: d.title }), kit.el('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: 'Close', onclick: () => (viewer.hidden = true) })),
-                    isPdf
-                      ? kit.el('iframe', { src: url, title: d.title, class: 'doc-frame' })
-                      : d.mimeType === 'image/tiff'
-                        ? kit.el('p', { class: 'muted', text: 'TIFF scans cannot be shown in the browser. Use Download to open it.' })
-                        : kit.el('img', { src: url, alt: d.title, class: 'doc-image' })
-                  );
-                  viewer.scrollIntoView({ block: 'nearest' });
-                },
+                onclick: () => kit.viewDocument({ title: d.title, url, mimeType: d.mimeType }),
               });
               const remove = perms.deleteDocuments
                 ? kit.el('button', {
@@ -1230,8 +1218,7 @@
         kit.el('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: 'Open order', onclick: () => openOrder(order.id) })
       ),
       perms.addDocuments ? documentUploadForm(order) : null,
-      kit.el('section', { class: 'detail-section' }, kit.el('h3', { text: perms.viewDocuments ? `Documents (${docs.length})` : 'Documents' }), list),
-      viewer
+      kit.el('section', { class: 'detail-section' }, kit.el('h3', { text: perms.viewDocuments ? `Documents (${docs.length})` : 'Documents' }), list)
     );
     kit.open(`Documents · ${order.accessionNumber}`, [order.procedureCode, order.orderDescription].filter(Boolean).join(' · ') || order.patientName, panel);
   }
