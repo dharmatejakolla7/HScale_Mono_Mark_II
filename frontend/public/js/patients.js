@@ -337,6 +337,53 @@
 
   const POLICY_LEVELS = ['Primary', 'Secondary', 'Tertiary', 'Other'];
   const SUBSCRIBER_RELATIONSHIPS = ['Self', 'Spouse', 'Child', 'Parent', 'Other'];
+  const CONTACT_RELATIONSHIPS = ['Self', 'Spouse', 'Child', 'Parent', 'Sibling', 'Grandparent', 'Guardian', 'Friend', 'Other'];
+
+  /** Sets a control's value and tells the form, so unsaved-change tracking and the insurance JSON see it. */
+  function setAuto(control, value) {
+    if (control.value === value) return;
+    control.value = value;
+    control.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  /** patient field -> guarantor / emergency contact field suffix */
+  const CONTACT_FROM_PATIENT = {
+    prefix: 'Prefix', firstName: 'FirstName', middleName: 'MiddleName', lastName: 'LastName', suffix: 'Suffix', mobilePhone: 'Phone',
+    email: 'Email', addressLine1: 'AddressLine1', city: 'City', stateProvince: 'StateProvince', postalCode: 'PostalCode', country: 'Country',
+  };
+  const SUBSCRIBER_FROM_PATIENT = {
+    prefix: 'Prefix', firstName: 'FirstName', middleName: 'MiddleName', lastName: 'LastName', suffix: 'Suffix', addressLine1: 'AddressLine1',
+    city: 'City', stateProvince: 'StateProvince', postalCode: 'PostalCode', country: 'Country',
+  };
+
+  const patientControl = (form, key) => form.querySelector(`[name="${key}"]`);
+
+  /**
+   * While the guarantor's or emergency contact's relationship is "Self" its fields mirror the patient's own details and
+   * are locked. Choosing another relationship clears the copied values. `overwrite: false` only locks (an existing record).
+   */
+  function wireSelfContact(form, prefix) {
+    const rel = patientControl(form, `${prefix}Relationship`);
+    const pairs = Object.entries(CONTACT_FROM_PATIENT).map(([from, to]) => [from, patientControl(form, `${prefix}${to}`)]);
+    const apply = (overwrite) => {
+      const self = rel.value === 'Self';
+      for (const [from, target] of pairs) {
+        target.readOnly = self;
+        if (self && overwrite) setAuto(target, patientControl(form, from)?.value ?? '');
+      }
+    };
+    let wasSelf = rel.value === 'Self';
+    rel.addEventListener('change', () => {
+      const self = rel.value === 'Self';
+      if (wasSelf && !self) pairs.forEach(([, target]) => setAuto(target, ''));
+      wasSelf = self;
+      apply(true);
+    });
+    form.addEventListener('input', (e) => {
+      if (rel.value === 'Self' && e.target.name in CONTACT_FROM_PATIENT) apply(true);
+    });
+    apply(false);
+  }
   const ONE_ACTIVE_LEVELS = ['Primary', 'Secondary', 'Tertiary'];
 
   /**
@@ -346,7 +393,7 @@
    *  insurers: companies that may be chosen ([{id, name, hospitalId, hospitalName}])
    *  hospitalIds(): hospitals whose companies are offered right now
    */
-  function insuranceSection({ policies, insurers, hospitalIds }) {
+  function insuranceSection({ policies, insurers, hospitalIds, patientValue }) {
     const { el } = kit;
     const rows = [];
     const list = el('div', { class: 'ins-list' });
@@ -360,6 +407,13 @@
     const labelled = (label, control, { required = false, wide = false } = {}) => {
       control.setAttribute('aria-label', label);
       return el('div', { class: `form-field${wide ? ' wide' : ''}` }, el('label', null, label, required ? el('span', { class: 'req', 'aria-hidden': 'true', text: ' *' }) : null), control);
+    };
+
+    /** A text box with the shared prefix / suffix / country suggestions; it has no name, so only the policy JSON carries it. */
+    const suggest = (kind, maxlength) => {
+      const box = kit.suggestInput('', kind, { maxlength: String(maxlength) });
+      box.removeAttribute('name');
+      return box;
     };
 
     let boxCount = 0;
@@ -405,7 +459,16 @@
             groupNumber: c.groupNumber.value,
             planName: c.planName.value,
             subscriberRelationship: c.relationship.value,
-            subscriberName: c.subscriberName.value,
+            subscriberPrefix: c.subscriberPrefix.value,
+            subscriberFirstName: c.subscriberFirstName.value,
+            subscriberMiddleName: c.subscriberMiddleName.value,
+            subscriberLastName: c.subscriberLastName.value,
+            subscriberSuffix: c.subscriberSuffix.value,
+            subscriberAddressLine1: c.subscriberAddressLine1.value,
+            subscriberCity: c.subscriberCity.value,
+            subscriberStateProvince: c.subscriberStateProvince.value,
+            subscriberPostalCode: c.subscriberPostalCode.value,
+            subscriberCountry: c.subscriberCountry.value,
             subscriberBirthDate: c.subscriberBirthDate.value,
             effectiveDate: c.effectiveDate.value,
             expirationDate: c.expirationDate.value,
@@ -428,7 +491,16 @@
         groupNumber: text(50),
         planName: text(100),
         relationship: el('select', null, SUBSCRIBER_RELATIONSHIPS.map((r) => el('option', { value: r, text: r }))),
-        subscriberName: text(150),
+        subscriberPrefix: suggest('prefix', 20),
+        subscriberFirstName: text(100),
+        subscriberMiddleName: text(100),
+        subscriberLastName: text(100),
+        subscriberSuffix: suggest('suffix', 20),
+        subscriberAddressLine1: text(200),
+        subscriberCity: text(100),
+        subscriberStateProvince: text(100),
+        subscriberPostalCode: text(20),
+        subscriberCountry: suggest('country', 100),
         subscriberBirthDate: el('input', { type: 'date', min: '1900-01-01', max: new Date().toISOString().slice(0, 10) }),
         effectiveDate: el('input', { type: 'date', min: '1900-01-01' }),
         expirationDate: el('input', { type: 'date', min: '1900-01-01' }),
@@ -441,7 +513,16 @@
       ctl.groupNumber.value = p.groupNumber || '';
       ctl.planName.value = p.planName || '';
       ctl.relationship.value = p.subscriberRelationship || 'Self';
-      ctl.subscriberName.value = p.subscriberName || '';
+      ctl.subscriberPrefix.value = p.subscriberPrefix || '';
+      ctl.subscriberFirstName.value = p.subscriberFirstName || '';
+      ctl.subscriberMiddleName.value = p.subscriberMiddleName || '';
+      ctl.subscriberLastName.value = p.subscriberLastName || '';
+      ctl.subscriberSuffix.value = p.subscriberSuffix || '';
+      ctl.subscriberAddressLine1.value = p.subscriberAddressLine1 || '';
+      ctl.subscriberCity.value = p.subscriberCity || '';
+      ctl.subscriberStateProvince.value = p.subscriberStateProvince || '';
+      ctl.subscriberPostalCode.value = p.subscriberPostalCode || '';
+      ctl.subscriberCountry.value = p.subscriberCountry || '';
       ctl.subscriberBirthDate.value = p.subscriberBirthDate || '';
       ctl.effectiveDate.value = p.effectiveDate || '';
       ctl.expirationDate.value = p.expirationDate || '';
@@ -449,6 +530,24 @@
       ctl.notes.value = p.notes || '';
 
       const row = { id: p.id ?? null, version: p.version ?? null, ctl };
+      const selfPairs = [
+        ...Object.entries(SUBSCRIBER_FROM_PATIENT).map(([from, to]) => [from, ctl[`subscriber${to}`]]),
+        ['dateOfBirth', ctl.subscriberBirthDate],
+      ];
+      let wasSelf = ctl.relationship.value === 'Self';
+      row.applySelf = (overwrite) => {
+        const self = ctl.relationship.value === 'Self';
+        for (const [from, target] of selfPairs) {
+          target.readOnly = self;
+          if (self && overwrite && patientValue) setAuto(target, patientValue(from) ?? '');
+        }
+      };
+      ctl.relationship.addEventListener('change', () => {
+        const self = ctl.relationship.value === 'Self';
+        if (wasSelf && !self) selfPairs.forEach(([, target]) => setAuto(target, ''));
+        wasSelf = self;
+        row.applySelf(true);
+      });
       const title = el('strong', { class: 'ins-title' });
       const retitle = () => {
         title.textContent = `${ctl.level.value} insurance${ctl.isActive.checked ? '' : ' (inactive)'}`;
@@ -478,8 +577,17 @@
           labelled('Group number', ctl.groupNumber),
           labelled('Plan name', ctl.planName),
           labelled('Subscriber relationship', ctl.relationship),
-          labelled('Subscriber name', ctl.subscriberName),
+          labelled('Subscriber prefix', ctl.subscriberPrefix),
+          labelled('Subscriber first name', ctl.subscriberFirstName),
+          labelled('Subscriber middle name', ctl.subscriberMiddleName),
+          labelled('Subscriber last name', ctl.subscriberLastName),
+          labelled('Subscriber suffix', ctl.subscriberSuffix),
           labelled('Subscriber date of birth', ctl.subscriberBirthDate),
+          labelled('Subscriber address', ctl.subscriberAddressLine1, { wide: true }),
+          labelled('Subscriber city', ctl.subscriberCity),
+          labelled('Subscriber state / province', ctl.subscriberStateProvince),
+          labelled('Subscriber postal code', ctl.subscriberPostalCode),
+          labelled('Subscriber country', ctl.subscriberCountry),
           labelled('Effective date', ctl.effectiveDate),
           labelled('Expiration date', ctl.expirationDate),
           labelled('Notes', ctl.notes, { wide: true })
@@ -488,6 +596,7 @@
       rows.push(row);
       list.append(row.node);
       retitle();
+      row.applySelf(p.id === undefined);
       row.node.addEventListener('input', retitle);
       row.node.addEventListener('change', retitle);
     }
@@ -516,6 +625,11 @@
     const section = el('fieldset', { class: 'form-section' }, el('legend', { text: 'Insurance' }), el('div', { class: 'form-grid' }, wrapper));
     return {
       section,
+      /** Policies whose subscriber is the patient follow the patient's own details. */
+      syncSelf() {
+        rows.forEach((r) => r.applySelf(true));
+        serialize();
+      },
       /** Company lists follow the hospital chosen on the register form. */
       refreshCompanies() {
         rows.forEach((r) => r.ctl.company.fill(Number(r.ctl.company.value) || null, null));
@@ -601,7 +715,7 @@
         field('Middle name', input('guarantorMiddleName', { maxlength: '100' })),
         field('Last name', input('guarantorLastName', { maxlength: '100' })),
         field('Suffix', suggestInput('guarantorSuffix', 'suffix', { maxlength: '20', placeholder: 'e.g. Jr.' })),
-        field('Relationship to patient', input('guarantorRelationship', { maxlength: '50', placeholder: 'e.g. Self, Parent' })),
+        field('Relationship to patient', named(opt(CONTACT_RELATIONSHIPS, 'Select relationship'), 'guarantorRelationship')),
         field('Phone', input('guarantorPhone', { type: 'tel', maxlength: '30' })),
         field('Email', input('guarantorEmail', { type: 'email', maxlength: '256' })),
         field('Address', input('guarantorAddressLine1', { maxlength: '200' }), { wide: true }),
@@ -617,7 +731,7 @@
         field('Middle name', input('emergencyContactMiddleName', { maxlength: '100' })),
         field('Last name', input('emergencyContactLastName', { maxlength: '100' })),
         field('Suffix', suggestInput('emergencyContactSuffix', 'suffix', { maxlength: '20', placeholder: 'e.g. Jr.' })),
-        field('Relationship', input('emergencyContactRelationship', { maxlength: '50' })),
+        field('Relationship', named(opt(CONTACT_RELATIONSHIPS, 'Select relationship'), 'emergencyContactRelationship')),
         field('Phone', input('emergencyContactPhone', { type: 'tel', maxlength: '30' })),
         field('Email', input('emergencyContactEmail', { type: 'email', maxlength: '256' })),
         field('Address', input('emergencyContactAddressLine1', { maxlength: '200' }), { wide: true }),
@@ -655,10 +769,16 @@
     const filter = $('patient-hospital-filter').value;
     if (filter && hospitals.some((h) => String(h.id) === filter)) hospitalSelect.value = filter;
 
-    const insurance = insuranceSection({ policies: [], insurers, hospitalIds: () => (hospitalSelect.value ? [Number(hospitalSelect.value)] : []) });
+    let form;
+    const insurance = insuranceSection({
+      policies: [],
+      insurers,
+      hospitalIds: () => (hospitalSelect.value ? [Number(hospitalSelect.value)] : []),
+      patientValue: (key) => patientControl(form, key)?.value,
+    });
     hospitalSelect.addEventListener('change', insurance.refreshCompanies);
 
-    const form = kit.formShell(
+    form = kit.formShell(
       'Register patient',
       {},
       kit.group(
@@ -672,6 +792,11 @@
       ...patientSections(L),
       insurance.section
     );
+    wireSelfContact(form, 'guarantor');
+    wireSelfContact(form, 'emergencyContact');
+    form.addEventListener('input', (e) => {
+      if (e.target.name in SUBSCRIBER_FROM_PATIENT || e.target.name === 'dateOfBirth') insurance.syncSelf();
+    });
     kit.open('Register patient', 'Fields marked * are required.', form);
     kit.wireForm(form, {
       mode: 'create',
@@ -781,9 +906,15 @@
       if ($('form-drawer').hidden) return;
     }
     const patientHospitalIds = patient.hospitals.map((h) => h.hospitalId);
-    const insurance = insuranceSection({ policies: patient.insurances || [], insurers, hospitalIds: () => patientHospitalIds });
+    let form;
+    const insurance = insuranceSection({
+      policies: patient.insurances || [],
+      insurers,
+      hospitalIds: () => patientHospitalIds,
+      patientValue: (key) => patientControl(form, key)?.value,
+    });
 
-    const form = kit.formShell(
+    form = kit.formShell(
       'Update',
       { edit: true, del },
       tabs,
@@ -799,6 +930,11 @@
       ])
     );
     kit.fillValues(form, f);
+    wireSelfContact(form, 'guarantor');
+    wireSelfContact(form, 'emergencyContact');
+    form.addEventListener('input', (e) => {
+      if (e.target.name in SUBSCRIBER_FROM_PATIENT || e.target.name === 'dateOfBirth') insurance.syncSelf();
+    });
     if (!perms.edit) kit.makeReadOnly(form, 'You can view this patient but not change their details.');
     kit.open(name, subtitle, form);
     kit.wireForm(form, {

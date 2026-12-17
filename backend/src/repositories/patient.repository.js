@@ -161,7 +161,8 @@ async function getPatient(internalPatientId) {
       ORDER BY h.HospitalName;
 
       SELECT pi.InternalPatientInsuranceId, pi.RowVer, pi.InsuranceCompanyId, ic.CompanyName, ic.HospitalId, pi.InsuranceLevel,
-             pi.PolicyNumber, pi.GroupNumber, pi.PlanName, pi.SubscriberRelationship, pi.SubscriberName, pi.SubscriberBirthDate,
+             pi.PolicyNumber, pi.GroupNumber, pi.PlanName, pi.SubscriberRelationship, pi.SubscriberBirthDate,
+             pi.SubscriberPrefix, pi.SubscriberFirstName, pi.SubscriberMiddleName, pi.SubscriberLastName, pi.SubscriberSuffix, pi.SubscriberAddressLine1, pi.SubscriberCity, pi.SubscriberStateProvince, pi.SubscriberPostalCode, pi.SubscriberCountry,
              pi.EffectiveDate, pi.ExpirationDate, pi.IsActive, pi.Notes, pi.UpdatedAt
       FROM dbo.PatientInsurances pi JOIN dbo.InsuranceCompanies ic ON ic.InsuranceCompanyId = pi.InsuranceCompanyId
       WHERE pi.InternalPatientId = @Id
@@ -195,7 +196,16 @@ const mapInsurance = (r) => ({
   groupNumber: r.GroupNumber,
   planName: r.PlanName,
   subscriberRelationship: r.SubscriberRelationship,
-  subscriberName: r.SubscriberName,
+  subscriberPrefix: r.SubscriberPrefix,
+  subscriberFirstName: r.SubscriberFirstName,
+  subscriberMiddleName: r.SubscriberMiddleName,
+  subscriberLastName: r.SubscriberLastName,
+  subscriberSuffix: r.SubscriberSuffix,
+  subscriberAddressLine1: r.SubscriberAddressLine1,
+  subscriberCity: r.SubscriberCity,
+  subscriberStateProvince: r.SubscriberStateProvince,
+  subscriberPostalCode: r.SubscriberPostalCode,
+  subscriberCountry: r.SubscriberCountry,
   subscriberBirthDate: toDateOnly(r.SubscriberBirthDate),
   effectiveDate: toDateOnly(r.EffectiveDate),
   expirationDate: toDateOnly(r.ExpirationDate),
@@ -232,15 +242,16 @@ async function listInsurers(hospitalIds) {
 const INSURANCE_JSON_COLUMNS = `
   CompanyId INT '$.insuranceCompanyId', Level NVARCHAR(10) '$.level', PolicyNumber NVARCHAR(50) '$.policyNumber',
   GroupNumber NVARCHAR(50) '$.groupNumber', PlanName NVARCHAR(100) '$.planName',
-  Relationship NVARCHAR(20) '$.subscriberRelationship', SubscriberName NVARCHAR(150) '$.subscriberName',
+  Relationship NVARCHAR(20) '$.subscriberRelationship',
+  SubscriberPrefix NVARCHAR(20) '$.subscriberPrefix', SubscriberFirstName NVARCHAR(100) '$.subscriberFirstName', SubscriberMiddleName NVARCHAR(100) '$.subscriberMiddleName', SubscriberLastName NVARCHAR(100) '$.subscriberLastName', SubscriberSuffix NVARCHAR(20) '$.subscriberSuffix', SubscriberAddressLine1 NVARCHAR(200) '$.subscriberAddressLine1', SubscriberCity NVARCHAR(100) '$.subscriberCity', SubscriberStateProvince NVARCHAR(100) '$.subscriberStateProvince', SubscriberPostalCode NVARCHAR(20) '$.subscriberPostalCode', SubscriberCountry NVARCHAR(100) '$.subscriberCountry',
   SubscriberBirthDate DATE '$.subscriberBirthDate', EffectiveDate DATE '$.effectiveDate', ExpirationDate DATE '$.expirationDate',
   IsActive BIT '$.isActive', Notes NVARCHAR(500) '$.notes'`;
 
 const INSERT_INSURANCES = `
   INSERT INTO dbo.PatientInsurances (InternalPatientId, InsuranceCompanyId, InsuranceLevel, PolicyNumber, GroupNumber, PlanName,
-         SubscriberRelationship, SubscriberName, SubscriberBirthDate, EffectiveDate, ExpirationDate, IsActive, Notes, LASTUPDATEUSERID)
-  SELECT @Id, j.CompanyId, j.Level, j.PolicyNumber, j.GroupNumber, j.PlanName, j.Relationship, j.SubscriberName,
-         j.SubscriberBirthDate, j.EffectiveDate, j.ExpirationDate, j.IsActive, j.Notes, @ActorId
+         SubscriberRelationship, SubscriberPrefix, SubscriberFirstName, SubscriberMiddleName, SubscriberLastName, SubscriberSuffix, SubscriberAddressLine1, SubscriberCity, SubscriberStateProvince, SubscriberPostalCode, SubscriberCountry, SubscriberBirthDate, EffectiveDate, ExpirationDate, IsActive, Notes, LASTUPDATEUSERID)
+  SELECT @Id, j.CompanyId, j.Level, j.PolicyNumber, j.GroupNumber, j.PlanName, j.Relationship,
+         j.SubscriberPrefix, j.SubscriberFirstName, j.SubscriberMiddleName, j.SubscriberLastName, j.SubscriberSuffix, j.SubscriberAddressLine1, j.SubscriberCity, j.SubscriberStateProvince, j.SubscriberPostalCode, j.SubscriberCountry, j.SubscriberBirthDate, j.EffectiveDate, j.ExpirationDate, j.IsActive, j.Notes, @ActorId
   FROM OPENJSON(@NewPolicies) WITH (${INSURANCE_JSON_COLUMNS}) j;`;
 
 function bind(request, values) {
@@ -320,7 +331,8 @@ async function updatePatient(internalPatientId, fieldChanges, version, actorId, 
       BEGIN
         UPDATE pi SET InsuranceCompanyId = j.CompanyId, InsuranceLevel = j.Level, PolicyNumber = j.PolicyNumber,
                GroupNumber = j.GroupNumber, PlanName = j.PlanName, SubscriberRelationship = j.Relationship,
-               SubscriberName = j.SubscriberName, SubscriberBirthDate = j.SubscriberBirthDate, EffectiveDate = j.EffectiveDate,
+               SubscriberPrefix = j.SubscriberPrefix, SubscriberFirstName = j.SubscriberFirstName, SubscriberMiddleName = j.SubscriberMiddleName, SubscriberLastName = j.SubscriberLastName, SubscriberSuffix = j.SubscriberSuffix, SubscriberAddressLine1 = j.SubscriberAddressLine1, SubscriberCity = j.SubscriberCity, SubscriberStateProvince = j.SubscriberStateProvince, SubscriberPostalCode = j.SubscriberPostalCode, SubscriberCountry = j.SubscriberCountry,
+               SubscriberBirthDate = j.SubscriberBirthDate, EffectiveDate = j.EffectiveDate,
                ExpirationDate = j.ExpirationDate, IsActive = j.IsActive, Notes = j.Notes,
                UpdatedAt = SYSUTCDATETIME(), LASTUPDATEUSERID = @ActorId
         FROM dbo.PatientInsurances pi
