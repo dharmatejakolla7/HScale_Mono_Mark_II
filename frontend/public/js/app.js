@@ -538,6 +538,7 @@
     window.HScaleCatalogs.init(shared);
     window.HScalePatients.init(shared);
     window.HScaleOrders.init(shared);
+    window.HScaleSettings.init(shared);
     window.addEventListener('hashchange', route);
     route();
 
@@ -584,6 +585,7 @@
     hospital: { el: 'view-hospital', title: 'Hospital', crumb: 'Hospitals', requires: HOSPITAL_OPENERS, nav: 'hospitals' },
     patients: { el: 'view-patients', title: 'Patients', crumb: 'Clinical', requires: ['PATIENTS_ACCESS'] },
     orders: { el: 'view-orders', title: 'Orders', crumb: 'Clinical', requires: ['ORDERS_ACCESS'] },
+    settings: { el: 'view-settings', title: 'Settings', crumb: 'Administration', requires: ['SETTINGS_ACCESS'] },
   };
 
   function parseHash() {
@@ -653,6 +655,7 @@
     else if (name === 'hospital') dir.showHospital(id, params.get('tab'), params.get('role'));
     else if (name === 'patients') window.HScalePatients.show();
     else if (name === 'orders') window.HScaleOrders.show();
+    else if (name === 'settings') window.HScaleSettings.show();
   }
 
   $('nav-users-roles').addEventListener('click', () => {

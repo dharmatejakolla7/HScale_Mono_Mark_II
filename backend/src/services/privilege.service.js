@@ -37,7 +37,20 @@ const P = Object.freeze({
   DOCUMENTS_VIEW: 'DOCUMENTS_VIEW',
   DOCUMENTS_ADD: 'DOCUMENTS_ADD',
   DOCUMENTS_DELETE: 'DOCUMENTS_DELETE',
+  SETTINGS_ACCESS: 'SETTINGS_ACCESS',
+  SETTINGS_EDIT: 'SETTINGS_EDIT',
 });
+
+/**
+ * Privileges only a system administrator can see, give or take away. Everyone else never receives them in a
+ * privilege list, and cannot add them to a role or a user (the ones already there are left as they are).
+ */
+const SYSTEM_ONLY = Object.freeze([P.SETTINGS_ACCESS, P.SETTINGS_EDIT]);
+const isSystemOnly = (code) => SYSTEM_ONLY.includes(code);
+const SYSTEM_ONLY_MESSAGE = 'Only HSCALEADMIN or another system administrator can give the system settings privileges.';
+const isSysAdmin = (actor) => Boolean(actor?.access?.systemAdmin);
+/** Drops the system-only codes unless the actor is a system administrator. */
+const visibleTo = (actor, list, code = (x) => x) => (isSysAdmin(actor) ? list : list.filter((x) => !isSystemOnly(code(x))));
 
 const CODE = /^[A-Z_]{1,40}$/;
 const BUILT_IN_ADMIN = 'HSCALEADMIN';
@@ -55,6 +68,11 @@ async function readCodes(raw, field = 'privileges') {
   const unknown = codes.filter((c) => !known.has(c));
   if (unknown.length) throw new ValidationError({ [field]: `Unknown privilege: ${unknown.join(', ')}.` });
   return sorted(codes);
+}
+
+/** The privilege catalog as `actor` may see it. */
+async function listVisiblePrivileges(actor) {
+  return visibleTo(actor, await privileges.listPrivileges(), (p) => p.code);
 }
 
 async function privilegeNames(codes) {
@@ -119,7 +137,11 @@ async function ensureCanAssignRoleAt(actor, roleCode, hospitalId, hospitalName, 
   }
   const role = (await directory.listRoles({ hospitalId })).find((r) => r.code === roleCode);
   if (!role) return;
-  const missing = (await privileges.getRolePrivileges(role.id)).filter((c) => !access.can(a, c, hospitalId));
+  const roleCodes = await privileges.getRolePrivileges(role.id);
+  if (roleCodes.some(isSystemOnly)) {
+    throw new ValidationError({ [field]: `The ${role.name} role includes system settings privileges. ${SYSTEM_ONLY_MESSAGE}` });
+  }
+  const missing = roleCodes.filter((c) => !access.can(a, c, hospitalId));
   if (missing.length) {
     throw new ValidationError({
       [field]: `You cannot give the ${role.name} role at ${hospitalName}: it has privileges you do not have there (${await privilegeNames(missing)}).`,
@@ -166,8 +188,13 @@ const canEditRolePrivileges = (actor, hospitalId) =>
  * privileges into a hospital's role that they hold at that hospital.
  */
 async function prepareRolePrivileges(role, raw, actor) {
-  const codes = await readCodes(raw);
+  let codes = await readCodes(raw);
   const before = role.id ? await privileges.getRolePrivileges(role.id) : [];
+  if (actor && !isSysAdmin(actor)) {
+    if (codes.some((c) => isSystemOnly(c) && !before.includes(c))) throw forbidden(SYSTEM_ONLY_MESSAGE);
+    // The editor never saw the system-only privileges this role has, so they are kept as they are.
+    codes = sorted([...codes.filter((c) => !isSystemOnly(c)), ...before.filter(isSystemOnly)]);
+  }
   if (sameSet(codes, before)) return null;
   if (role.code === 'ADMIN') throw new ValidationError({ privileges: 'The System Administrator role always has every privilege.' });
   if (actor && !canEditRolePrivileges(actor, role.hospitalId)) {
@@ -185,7 +212,7 @@ async function prepareRolePrivileges(role, raw, actor) {
 
 /* ---------- Extra privileges (per hospital) ---------- */
 
-async function getUserPrivileges(userId, actor) {
+async function loadUserPrivileges(userId, actor) {
   const user = await directory.getUserForEdit(userId);
   if (!user) throw new HttpError(404, 'NOT_FOUND', 'User not found.');
   ensureCanView(actor, user);
@@ -218,10 +245,25 @@ async function getUserPrivileges(userId, actor) {
   };
 }
 
+/** What the editor sees: the system-only privileges are left out unless they are a system administrator. */
+async function getUserPrivileges(userId, actor) {
+  const full = await loadUserPrivileges(userId, actor);
+  if (isSysAdmin(actor)) return full;
+  return {
+    ...full,
+    hospitals: full.hospitals.map((h) => ({
+      ...h,
+      sources: Object.fromEntries(Object.entries(h.sources).filter(([code]) => !isSystemOnly(code))),
+      extra: h.extra.filter((c) => !isSystemOnly(c)),
+      grantable: h.grantable && h.grantable.filter((c) => !isSystemOnly(c)),
+    })),
+  };
+}
+
 /** body: { hospitalId, privileges: [...] } — the user's extra privileges at that one hospital. */
 async function setUserPrivileges(userId, body, actor) {
   const src = asObject(body);
-  const current = await getUserPrivileges(userId, actor);
+  const current = await loadUserPrivileges(userId, actor);
   const hospitalId = Number(src.hospitalId);
   const at = current.hospitals.find((h) => h.hospitalId === hospitalId);
   if (!at) throw new ValidationError({ privileges: 'The user does not belong to that hospital.' });
@@ -236,8 +278,13 @@ async function setUserPrivileges(userId, body, actor) {
     );
   }
 
-  const codes = await readCodes(src.privileges);
-  if (sameSet(codes, at.extra)) return { unchanged: true, hospitalId, extra: at.extra };
+  let codes = await readCodes(src.privileges);
+  if (!isSysAdmin(actor)) {
+    if (codes.some((c) => isSystemOnly(c) && !at.extra.includes(c))) throw forbidden(SYSTEM_ONLY_MESSAGE);
+    // Not shown to this editor, so the user keeps them.
+    codes = sorted([...codes.filter((c) => !isSystemOnly(c)), ...at.extra.filter(isSystemOnly)]);
+  }
+  if (sameSet(codes, at.extra)) return { unchanged: true, hospitalId, extra: visibleTo(actor, at.extra) };
 
   const added = codes.filter((c) => !at.extra.includes(c));
   const missing = added.filter((c) => !access.can(actor.access, c, hospitalId));
@@ -245,7 +292,7 @@ async function setUserPrivileges(userId, body, actor) {
     throw new ValidationError({ privileges: `You cannot grant privileges you do not have at ${at.hospitalName}: ${await privilegeNames(missing)}.` });
   }
   await privileges.setUserPrivileges(userId, hospitalId, codes, actor.id);
-  return { hospitalId, extra: codes };
+  return { hospitalId, extra: visibleTo(actor, codes) };
 }
 
 /* ---------- System administrator flag ---------- */
@@ -267,7 +314,10 @@ async function changeSystemAdmin(user, value, actor) {
 module.exports = {
   P,
   BUILT_IN_ADMIN,
+  SYSTEM_ONLY,
   listPrivileges: privileges.listPrivileges,
+  listVisiblePrivileges,
+  visibleTo,
   permissionsFor,
   ensureNotProtected,
   canEditRolePrivileges,

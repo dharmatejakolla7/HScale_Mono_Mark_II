@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const config = require('../config');
+const folderService = require('./document-folder.service');
 const logger = require('../utils/logger');
 
 /** Uploaded document files (patient and order documents), on the server's disk under DOCUMENTS_DIR. */
@@ -16,13 +16,10 @@ const FILE_TYPES = {
   'image/tiff': { ext: '.tif', magic: [[0x49, 0x49, 0x2a, 0x00], [0x4d, 0x4d, 0x00, 0x2a]] },
 };
 
-const root = () => path.resolve(config.paths.documentsDir);
-
-/** Resolves a stored path, refusing anything outside the documents folder. */
-function safeResolve(stored) {
-  const base = root();
+/** Resolves a stored path, refusing anything outside the documents folder (now or under an earlier setting). */
+function safeResolve(stored, folders) {
   const full = path.resolve(stored);
-  if (full !== base && !full.startsWith(base + path.sep)) throw new Error(`Document path outside storage: ${stored}`);
+  if (!folders.some((base) => full === base || full.startsWith(base + path.sep))) throw new Error(`Document path outside storage: ${stored}`);
   return full;
 }
 
@@ -36,7 +33,7 @@ function detectType(buffer, declared) {
 
 /** Writes the buffer under <documents>/<...subdirs>/ with a random name and returns the stored path. */
 async function save(subdirs, buffer, mime) {
-  const dir = path.join(root(), ...subdirs.map(String));
+  const dir = path.join((await folderService.documentFolders()).current, ...subdirs.map(String));
   await fs.promises.mkdir(dir, { recursive: true });
   const stored = path.join(dir, `${Date.now()}-${crypto.randomBytes(8).toString('hex')}${FILE_TYPES[mime].ext}`);
   await fs.promises.writeFile(stored, buffer, { flag: 'wx' });
@@ -45,7 +42,7 @@ async function save(subdirs, buffer, mime) {
 
 async function remove(stored) {
   try {
-    await fs.promises.unlink(safeResolve(stored));
+    await fs.promises.unlink(safeResolve(stored, (await folderService.documentFolders()).all));
   } catch (err) {
     if (err.code !== 'ENOENT') logger.error(`Could not remove document file ${stored}`, err);
   }
@@ -53,7 +50,7 @@ async function remove(stored) {
 
 /** The readable full path, or null when the file is gone. */
 async function readable(stored) {
-  const full = safeResolve(stored);
+  const full = safeResolve(stored, (await folderService.documentFolders()).all);
   try {
     await fs.promises.access(full, fs.constants.R_OK);
     return full;

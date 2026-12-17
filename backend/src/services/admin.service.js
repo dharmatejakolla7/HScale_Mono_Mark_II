@@ -547,7 +547,7 @@ async function getRoleForEditor(id, actor) {
   const reason = canEdit ? roleDeleteBlock(role) : 'You cannot change this hospital\'s roles.';
   return {
     ...role,
-    fields: { ...role.fields, privileges: await privilegeService.getRolePrivileges(id) },
+    fields: { ...role.fields, privileges: privilegeService.visibleTo(actor, await privilegeService.getRolePrivileges(id)) },
     canEdit,
     canEditPrivileges: canEdit && privilegeService.canEditRolePrivileges(actor, role.hospitalId),
     canDelete: { allowed: !reason, reason },
