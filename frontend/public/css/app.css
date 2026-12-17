@@ -1414,6 +1414,11 @@
   opacity: 0.7;
 }
 
+.form-field input[readonly] {
+  background: var(--surface-2);
+  color: var(--text-muted);
+}
+
 .form-field.invalid input,
 .form-field.invalid select,
 .form-field.invalid textarea {

@@ -172,7 +172,7 @@ const ONE_ACTIVE_LEVELS = ['Primary', 'Secondary', 'Tertiary'];
 const SUBSCRIBER_RELATIONSHIPS = ['Self', 'Spouse', 'Child', 'Parent', 'Other'];
 const POLICY_FIELDS = [
   'insuranceCompanyId', 'level', 'policyNumber', 'groupNumber', 'planName', 'subscriberRelationship',
-  'subscriberName', 'subscriberBirthDate', 'effectiveDate', 'expirationDate', 'isActive', 'notes',
+  'subscriberPrefix', 'subscriberFirstName', 'subscriberMiddleName', 'subscriberLastName', 'subscriberSuffix', 'subscriberAddressLine1', 'subscriberCity', 'subscriberStateProvince', 'subscriberPostalCode', 'subscriberCountry', 'subscriberBirthDate', 'effectiveDate', 'expirationDate', 'isActive', 'notes',
 ];
 
 const insuranceError = (index, message) => new ValidationError({ insurances: `Insurance ${index + 1}: ${message}` });
@@ -189,7 +189,16 @@ function readPolicy(raw, index) {
   f.text('subscriberRelationship', 'Subscriber relationship', { max: 20 });
   if (!f.values.subscriberRelationship) f.values.subscriberRelationship = 'Self';
   else if (!SUBSCRIBER_RELATIONSHIPS.includes(f.values.subscriberRelationship)) f.fail('subscriberRelationship', 'Choose a valid subscriber relationship.');
-  f.text('subscriberName', 'Subscriber name', { max: 150 });
+  f.text('subscriberPrefix', 'Subscriber prefix', { max: 20 });
+  f.text('subscriberFirstName', 'Subscriber first name', { max: 100 });
+  f.text('subscriberMiddleName', 'Subscriber middle name', { max: 100 });
+  f.text('subscriberLastName', 'Subscriber last name', { max: 100 });
+  f.text('subscriberSuffix', 'Subscriber suffix', { max: 20 });
+  f.text('subscriberAddressLine1', 'Subscriber address', { max: 200 });
+  f.text('subscriberCity', 'Subscriber city', { max: 100 });
+  f.text('subscriberStateProvince', 'Subscriber state / province', { max: 100 });
+  f.text('subscriberPostalCode', 'Subscriber postal code', { max: 20 });
+  f.text('subscriberCountry', 'Subscriber country', { max: 100 });
   f.date('subscriberBirthDate', 'Subscriber date of birth');
   f.anyDate('effectiveDate', 'Effective date');
   f.anyDate('expirationDate', 'Expiration date');
