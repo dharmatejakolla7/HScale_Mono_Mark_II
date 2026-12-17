@@ -234,11 +234,97 @@
     );
   }
 
+  let rowMenu = null;
+
+  function closeRowMenu({ restoreFocus = false } = {}) {
+    if (!rowMenu) return;
+    const { node, returnTo } = rowMenu;
+    rowMenu = null;
+    node.remove();
+    document.removeEventListener('pointerdown', onOutsidePointer, true);
+    window.removeEventListener('blur', onWindowChange);
+    window.removeEventListener('resize', onWindowChange);
+    document.removeEventListener('scroll', onWindowChange, true);
+    if (restoreFocus && returnTo && document.contains(returnTo)) returnTo.focus();
+  }
+
+  const onOutsidePointer = (e) => {
+    if (rowMenu && !rowMenu.node.contains(e.target)) closeRowMenu();
+  };
+  const onWindowChange = () => closeRowMenu();
+
+  function openRowMenu(e, o) {
+    e.preventDefault();
+    e.stopPropagation();
+    closeRowMenu();
+    const items = [
+      { label: 'Open order', run: () => openOrder(o.id) },
+      ...(o.permissions && o.permissions.viewAudit ? [{ label: 'Order Audit Logs', run: () => openAudit(o.id) }] : []),
+    ];
+    const buttons = items.map((item) =>
+      kit.el('button', {
+        type: 'button',
+        role: 'menuitem',
+        class: 'context-menu-item',
+        tabindex: '-1',
+        text: item.label,
+        onclick: () => {
+          closeRowMenu();
+          item.run();
+        },
+      })
+    );
+    const node = kit.el(
+      'div',
+      { class: 'context-menu', role: 'menu', 'aria-label': `Actions for order ${o.accessionNumber}` },
+      kit.el('div', { class: 'context-menu-title', text: [o.accessionNumber, o.patientName].filter(Boolean).join(' · ') }),
+      buttons
+    );
+    node.addEventListener('keydown', (ev) => {
+      const i = buttons.indexOf(document.activeElement);
+      if (ev.key === 'Escape' || ev.key === 'Tab') {
+        ev.preventDefault();
+        closeRowMenu({ restoreFocus: true });
+      } else if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+        ev.preventDefault();
+        buttons[(i + (ev.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length].focus();
+      } else if (ev.key === 'Home' || ev.key === 'End') {
+        ev.preventDefault();
+        buttons[ev.key === 'Home' ? 0 : buttons.length - 1].focus();
+      }
+    });
+    node.addEventListener('contextmenu', (ev) => ev.preventDefault());
+    document.body.append(node);
+
+    const row = e.currentTarget;
+    const box = row.getBoundingClientRect();
+    const fromKeyboard = e.type === 'keydown' || (e.clientX === 0 && e.clientY === 0);
+    const x = fromKeyboard ? box.left + 24 : e.clientX;
+    const y = fromKeyboard ? box.bottom : e.clientY;
+    const { width, height } = node.getBoundingClientRect();
+    node.style.left = `${Math.max(8, Math.min(x, window.innerWidth - width - 8))}px`;
+    node.style.top = `${Math.max(8, Math.min(y, window.innerHeight - height - 8))}px`;
+
+    rowMenu = { node, returnTo: row.querySelector('button') || row };
+    document.addEventListener('pointerdown', onOutsidePointer, true);
+    window.addEventListener('blur', onWindowChange);
+    window.addEventListener('resize', onWindowChange);
+    document.addEventListener('scroll', onWindowChange, true);
+    buttons[items.length > 1 ? 1 : 0].focus();
+  }
+
   function table(rows, cols) {
     const trs = rows.map((o) =>
       kit.el(
         'tr',
-        { onclick: () => openOrder(o.id), class: o.statusIsFinal ? 'row-final' : null },
+        {
+          onclick: () => openOrder(o.id),
+          oncontextmenu: (e) => openRowMenu(e, o),
+          onkeydown: (e) => {
+            if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) openRowMenu(e, o);
+          },
+          class: o.statusIsFinal ? 'row-final' : null,
+        },
         cols.map((c, i) => {
           const td = kit.el('td', { 'data-label': c.label });
           const content = c.cell(o);
