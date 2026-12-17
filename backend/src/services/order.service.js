@@ -174,6 +174,38 @@ async function listVisits(actor, hospitalId, internalPatientId) {
   return orders.listVisits(hospitalId, patient);
 }
 
+const MAX_DIAGNOSES = 10;
+
+/**
+ * The order's diagnosis codes, first = primary: `diagnosisCodeIds` (an array) when sent, else the single
+ * `diagnosisCodeId` of older clients. Returns undefined when neither is present. Keeps dbo.Orders.DiagnosisCodeId on the primary.
+ */
+function readDiagnosisIds(f) {
+  const raw = f.has('diagnosisCodeIds') ? f.src.diagnosisCodeIds : f.has('diagnosisCodeId') ? [f.src.diagnosisCodeId] : undefined;
+  if (raw === undefined) return undefined;
+  const list = raw === null ? [] : raw;
+  if (!Array.isArray(list)) return f.fail('diagnosisCodeIds', 'Diagnoses are invalid.');
+  const ids = [];
+  for (const item of list) {
+    if (item === null || item === undefined || item === '') continue;
+    const n = Number(item);
+    if (!Number.isInteger(n) || n < 1) return f.fail('diagnosisCodeIds', 'Choose diagnoses from the list.');
+    if (!ids.includes(n)) ids.push(n);
+  }
+  if (ids.length > MAX_DIAGNOSES) return f.fail('diagnosisCodeIds', `An order can have at most ${MAX_DIAGNOSES} diagnoses.`);
+  f.values.diagnosisCodeId = ids[0] ?? null;
+  return ids;
+}
+
+/** Every chosen diagnosis must be the hospital's own, and active unless the order already had it. */
+function checkDiagnoses(f, lists, ids, currentIds) {
+  for (const id of ids || []) {
+    const row = lists.diagnoses.find((d) => d.id === id);
+    if (!row) return f.fail('diagnosisCodeIds', 'Choose one of this hospital\'s diagnosis codes.');
+    if (!row.isActive && !currentIds.includes(id)) return f.fail('diagnosisCodeIds', `${row.code} is inactive. Choose another.`);
+  }
+}
+
 /** A visit the order may join: it must belong to the same hospital and patient. */
 async function requireOwnVisit(visitId, hospitalId, internalPatientId) {
   const visit = await orders.getVisit(visitId);
@@ -187,13 +219,12 @@ async function requireOwnVisit(visitId, hospitalId, internalPatientId) {
  * Status, priority and codes must be the hospital's own (and active, unless the order already had that value);
  * the imaging center must be one of the hospital's. `current` is the order being edited, or null.
  */
-async function checkAgainstLists(f, hospitalId, current) {
+async function checkAgainstLists(f, hospitalId, current, diagnosisIds) {
   const lists = await orders.getOrderLists(hospitalId);
   const checks = [
     ['orderStatusId', lists.statuses, 'Choose one of this hospital\'s statuses.'],
     ['orderPriorityId', lists.priorities, 'Choose one of this hospital\'s priorities.'],
     ['procedureCodeId', lists.procedures, 'Choose one of this hospital\'s procedure codes.'],
-    ['diagnosisCodeId', lists.diagnoses, 'Choose one of this hospital\'s diagnosis codes.'],
   ];
   for (const [key, rows, message] of checks) {
     const id = f.values[key];
@@ -202,6 +233,7 @@ async function checkAgainstLists(f, hospitalId, current) {
     if (!row) f.fail(key, message);
     else if (!row.isActive && current?.[key] !== id) f.fail(key, 'This entry is inactive. Choose another.');
   }
+  checkDiagnoses(f, lists, diagnosisIds, (current?.diagnoses || []).map((d) => d.id));
   const center = f.values.imagingCenterName;
   if (center && !f.errors.imagingCenterName && center !== current?.imagingCenterName) {
     const match = lists.imagingCenters.find((c) => c.name.toLowerCase() === center.toLowerCase());
@@ -321,7 +353,8 @@ async function create(actor, body) {
 
   const f = reader(src);
   for (const rule of Object.values(RULES)) rule(f);
-  await checkAgainstLists(f, hospitalId, null);
+  const diagnosisIds = readDiagnosisIds(f) ?? [];
+  await checkAgainstLists(f, hospitalId, null, diagnosisIds);
   const players = {};
   for (const key of Object.keys(PLAYER_LABELS)) {
     const player = await readProvider(f, key, src[key], hospitalId);
@@ -344,7 +377,7 @@ async function create(actor, body) {
 
   let id;
   try {
-    id = await orders.createOrder(hospitalId, internalPatientId, values, actor.id, players, visit);
+    id = await orders.createOrder(hospitalId, internalPatientId, values, actor.id, players, visit, diagnosisIds);
   } catch (err) {
     throw translateSqlError(err);
   }
@@ -364,8 +397,9 @@ async function update(actor, id, body) {
   const changes = asObject(src.changes);
   const f = reader(changes);
   for (const [key, rule] of Object.entries(RULES)) if (f.has(key)) rule(f);
+  const diagnosisIds = readDiagnosisIds(f);
   if (f.has('accessionNumber') && !f.values.accessionNumber && !f.errors.accessionNumber) f.fail('accessionNumber', 'Accession number is required.');
-  await checkAgainstLists(f, current.hospitalId, current);
+  await checkAgainstLists(f, current.hospitalId, current, diagnosisIds);
   // Only the players named in `changes` are touched: null removes one, an unchanged one is left alone.
   const players = {};
   for (const key of Object.keys(PLAYER_LABELS)) {
@@ -389,6 +423,8 @@ async function update(actor, id, body) {
   const visitFields = takeVisitFields(values);
   const changed = Object.fromEntries(Object.entries(values).filter(([k, v]) => k !== 'visitId' && (v ?? null) !== (current[k] ?? null)));
 
+  const currentIds = current.diagnoses.map((d) => d.id);
+  const diagnoses = diagnosisIds && diagnosisIds.join() !== currentIds.join() ? diagnosisIds : undefined;
   let visitUpdate = null;
   const changedVisit = Object.fromEntries(Object.entries(visitFields).filter(([k, v]) => !sameVisitValue(k, v, current.visit?.[k])));
   if (moveTo) {
@@ -402,18 +438,18 @@ async function update(actor, id, body) {
       visitUpdate = { mode: 'create', fields: Object.fromEntries(Object.entries(changedVisit).filter(([, v]) => v !== null)) };
     }
   }
-  if (!Object.keys(changed).length && !Object.keys(players).length && !visitUpdate) return { unchanged: true, id };
+  if (!Object.keys(changed).length && !Object.keys(players).length && !visitUpdate && !diagnoses) return { unchanged: true, id };
 
   let newVersion;
   try {
-    newVersion = await orders.updateOrder(id, changed, version, actor.id, players, visitUpdate);
+    newVersion = await orders.updateOrder(id, changed, version, actor.id, players, visitUpdate, diagnoses, current.hospitalId);
   } catch (err) {
     throw translateSqlError(err);
   }
   if (!newVersion) throw staleError();
   return {
     id,
-    changedFields: [...Object.keys(changed), ...Object.keys(changedVisit).map((k) => `visit.${k}`), ...Object.keys(players)],
+    changedFields: [...Object.keys(changed), ...Object.keys(changedVisit).map((k) => `visit.${k}`), ...Object.keys(players), ...(diagnoses ? ['diagnosisCodeIds'] : [])],
   };
 }
 

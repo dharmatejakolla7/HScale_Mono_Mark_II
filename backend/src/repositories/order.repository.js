@@ -164,6 +164,46 @@ const SELECT_LOOKUPS = `o.InternalOrderId, o.HospitalId, h.HospitalName, o.Inter
        v.PatientClass AS VisitPatientClass, v.RowVer AS VisitRowVer`;
 
 /** Orders at the given hospitals, newest first. `from`/`to` (UTC) limit OrderDateTime; `term` searches. */
+/** An order written straight to dbo.Orders has a primary diagnosis but no OrderDiagnoses row yet. */
+const primaryOnly = (o) => (o.diagnosisCodeId ? [{ id: o.diagnosisCodeId, code: o.diagnosisCode, description: o.diagnosisDescription, isActive: true }] : []);
+
+/** The diagnosis codes of the given orders, primary first, as a Map of order id to [{ id, code, description, isActive }]. */
+async function diagnosesFor(pool, orderIds) {
+  const byOrder = new Map();
+  if (!orderIds.length) return byOrder;
+  const result = await pool
+    .request()
+    .input('Ids', sql.NVarChar(sql.MAX), JSON.stringify(orderIds))
+    .query(`
+      SELECT od.InternalOrderId, dc.DiagnosisCodeId AS Id, dc.Code, dc.Description, dc.IsActive
+      FROM dbo.OrderDiagnoses od
+      JOIN dbo.DiagnosisCodes dc ON dc.DiagnosisCodeId = od.DiagnosisCodeId
+      WHERE od.InternalOrderId IN (SELECT CAST(value AS BIGINT) FROM OPENJSON(@Ids))
+      ORDER BY od.InternalOrderId, od.SortOrder;`);
+  for (const d of result.recordset) {
+    const key = Number(d.InternalOrderId);
+    if (!byOrder.has(key)) byOrder.set(key, []);
+    byOrder.get(key).push({ id: d.Id, code: d.Code, description: d.Description, isActive: d.IsActive });
+  }
+  return byOrder;
+}
+
+/**
+ * SQL that makes the order's diagnosis codes (@OrderId) exactly `ids`, in that order (first is the primary), in one
+ * MERGE so the audit trigger sees a single change. undefined writes nothing; [] removes them all.
+ */
+function diagnosesSql(request, hospitalId, ids) {
+  if (ids === undefined) return '';
+  request.input('DiagHospitalId', sql.Int, hospitalId).input('DiagList', sql.NVarChar(sql.MAX), JSON.stringify(ids));
+  return `
+    MERGE dbo.OrderDiagnoses AS t
+    USING (SELECT CAST(j.[key] AS INT) + 1 AS SortOrder, CAST(j.[value] AS INT) AS DiagnosisCodeId FROM OPENJSON(@DiagList) j) AS s
+    ON t.InternalOrderId = @OrderId AND t.DiagnosisCodeId = s.DiagnosisCodeId
+    WHEN MATCHED AND t.SortOrder <> s.SortOrder THEN UPDATE SET SortOrder = s.SortOrder
+    WHEN NOT MATCHED BY TARGET THEN INSERT (InternalOrderId, HospitalId, DiagnosisCodeId, SortOrder) VALUES (@OrderId, @DiagHospitalId, s.DiagnosisCodeId, s.SortOrder)
+    WHEN NOT MATCHED BY SOURCE AND t.InternalOrderId = @OrderId THEN DELETE;`;
+}
+
 async function listOrders({ hospitalIds, from, to, term, limit }) {
   const pool = await getPool();
   const listColumns = Object.fromEntries(Object.entries(ORDER_COLUMNS).filter(([, c]) => !LIST_EXCLUDED.has(c.column)));
@@ -190,7 +230,10 @@ async function listOrders({ hospitalIds, from, to, term, limit }) {
                         AND (sp.LastName LIKE @Like OR sp.FirstName LIKE @Like OR CONCAT(sp.LastName, N', ', sp.FirstName) LIKE @Like OR sp.NPI LIKE @Like))
              OR v.VisitNumber LIKE @Like)
       ORDER BY o.OrderDateTime DESC, o.InternalOrderId DESC;`);
-  return result.recordset.map((r) => mapOrder(r, listColumns));
+  const rows = result.recordset.map((r) => mapOrder(r, listColumns));
+  const byOrder = await diagnosesFor(pool, rows.map((o) => o.id));
+  for (const o of rows) o.diagnoses = byOrder.get(o.id) || primaryOnly(o);
+  return rows;
 }
 
 async function getOrder(id) {
@@ -202,7 +245,9 @@ async function getOrder(id) {
     .query(`SELECT ${SELECT_LOOKUPS}, o.RowVer, ${cols} ${SELECT_JOINS} WHERE o.InternalOrderId = @Id;`);
   const r = result.recordset[0];
   if (!r) return null;
-  return { ...mapOrder(r, ORDER_COLUMNS), version: toVersion(r.RowVer) };
+  const order = { ...mapOrder(r, ORDER_COLUMNS), version: toVersion(r.RowVer) };
+  order.diagnoses = (await diagnosesFor(pool, [order.id])).get(order.id) || primaryOnly(order);
+  return order;
 }
 
 function bind(request, values) {
@@ -291,7 +336,7 @@ async function listVisits(hospitalId, internalPatientId, limit = 50) {
  * `visit`: { id } to join one of the patient's visits, or { fields } to open a new visit (its number is allocated
  * by the database). Returns the new id, or null if the patient is gone.
  */
-async function createOrder(hospitalId, internalPatientId, values, actorId, players, visit = { fields: {} }) {
+async function createOrder(hospitalId, internalPatientId, values, actorId, players, visit = { fields: {} }, diagnoses) {
   const pool = await getPool();
   const request = pool.request().input('HospitalId', sql.Int, hospitalId).input('PatientKey', sql.BigInt, internalPatientId).input('ActorId', sql.Int, actorId);
   const keys = bind(request, values);
@@ -319,7 +364,7 @@ async function createOrder(hospitalId, internalPatientId, values, actorId, playe
     SELECT @HospitalId, p.InternalPatientId, p.PatientId, p.IssuerOfPatientId, @VisitId, ${keys.map((k) => `@f_${k}`).join(', ')}, @ActorId, @ActorId
     FROM dbo.Patients p WHERE p.InternalPatientId = @PatientKey;
     DECLARE @OrderId BIGINT = (SELECT InternalOrderId FROM @New);
-    ${Object.keys(players || {}).length ? `IF @OrderId IS NOT NULL\n    BEGIN\n        EXEC sp_set_session_context N'HScaleOrderCreate', @OrderId;\n        ${playersSql(request, players)}\n        EXEC sp_set_session_context N'HScaleOrderCreate', NULL;\n    END` : ''}
+    ${Object.keys(players || {}).length || diagnoses?.length ? `IF @OrderId IS NOT NULL\n    BEGIN\n        EXEC sp_set_session_context N'HScaleOrderCreate', @OrderId;\n        ${playersSql(request, players)}${diagnosesSql(request, hospitalId, diagnoses?.length ? diagnoses : undefined)}\n        EXEC sp_set_session_context N'HScaleOrderCreate', NULL;\n    END` : ''}
     COMMIT;
     SELECT @OrderId AS InternalOrderId;`);
   return result.recordset[0]?.InternalOrderId ? Number(result.recordset[0].InternalOrderId) : null;
@@ -329,7 +374,7 @@ async function createOrder(hospitalId, internalPatientId, values, actorId, playe
  * Applies changed order fields and/or players (`players`: see playersSql) in one transaction.
  * Returns the new version, or null if the order changed since `version` (or no longer exists).
  */
-async function updateOrder(id, changes, version, actorId, players, visitUpdate = null) {
+async function updateOrder(id, changes, version, actorId, players, visitUpdate = null, diagnoses, hospitalId = null) {
   const pool = await getPool();
   const request = pool.request().input('Id', sql.BigInt, id).input('Version', sql.Binary(8), fromVersion(version)).input('ActorId', sql.Int, actorId);
   const keys = bind(request, changes);
@@ -374,7 +419,7 @@ async function updateOrder(id, changes, version, actorId, players, visitUpdate =
         RETURN;
     END
     DECLARE @OrderId BIGINT = @Id;
-    ${playersSql(request, players)}
+    ${playersSql(request, players)}${diagnosesSql(request, hospitalId, diagnoses)}
     COMMIT;
     SELECT RowVer FROM @Result;`);
   return result.recordset[0]?.RowVer ? toVersion(result.recordset[0].RowVer) : null;

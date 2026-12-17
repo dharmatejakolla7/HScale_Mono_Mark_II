@@ -3318,3 +3318,60 @@ input.mono {
   padding: 14px 0;
   border-bottom: 1px solid var(--border);
 }
+
+/* Code picker (procedures, diagnoses): chips for the picks, search results below the box. */
+.code-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.code-chips:empty {
+  display: none;
+}
+
+.code-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 4px 8px;
+  border: 1px solid var(--brand-400);
+  border-radius: 999px;
+  background: var(--brand-50);
+  font-size: 13px;
+}
+
+.code-chip-desc {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.code-chip-primary {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--brand-700, var(--text));
+}
+
+.code-chip-btn {
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--text-muted, var(--text));
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.code-chip-btn:hover:not(:disabled),
+.code-chip-btn:focus-visible {
+  text-decoration: underline;
+}
+
+.code-results button.active {
+  background: var(--brand-50);
+}
