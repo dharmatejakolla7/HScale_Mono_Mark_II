@@ -88,7 +88,7 @@
     { key: 'priority', label: 'Priority', default: true, value: (o) => o.prioritySort, cell: (o) => pill(o.priorityName, o.priorityColor) },
     { key: 'procedure', label: 'Procedure', default: true, value: (o) => o.procedureCode, cell: (o) => (o.procedureCode ? kit.el('span', null, kit.el('span', { class: 'cell-main catalog-code', text: o.procedureCode }), kit.el('span', { class: 'cell-sub', text: o.procedureDescription })) : '—') },
     { key: 'modality', label: 'Modality', default: true, value: (o) => o.modality, cell: (o) => o.modality || '—' },
-    { key: 'diagnosis', label: 'Diagnosis', value: (o) => o.diagnosisCode, cell: (o) => (o.diagnosisCode ? kit.el('span', null, kit.el('span', { class: 'cell-main catalog-code', text: o.diagnosisCode }), kit.el('span', { class: 'cell-sub', text: o.diagnosisDescription })) : '—') },
+    { key: 'diagnosis', label: 'Diagnosis', value: (o) => o.diagnosisCode, cell: (o) => (o.diagnosisCode ? kit.el('span', null, kit.el('span', { class: 'cell-main catalog-code', text: (o.diagnoses || []).map((d) => d.code).join(', ') || o.diagnosisCode }), kit.el('span', { class: 'cell-sub', text: (o.diagnoses || []).length > 1 ? `${o.diagnoses.length} diagnoses` : o.diagnosisDescription })) : '—') },
     { key: 'orderDescription', label: 'Description', value: (o) => o.orderDescription, cell: (o) => o.orderDescription || '—' },
     ...PLAYER_FIELDS.map(([key, label]) => ({
       key,
@@ -382,7 +382,8 @@
   };
   const fromLocalInput = (v) => (v ? new Date(v).toISOString() : null);
   const DATE_FIELDS = ['orderDateTime', 'studyDateTime', 'visitDateTime'];
-  const ID_FIELDS = ['orderStatusId', 'orderPriorityId', 'procedureCodeId', 'diagnosisCodeId', 'visitId'];
+  const ID_FIELDS = ['orderStatusId', 'orderPriorityId', 'procedureCodeId', 'visitId'];
+  const MAX_DIAGNOSES = 10;
   const VISIT_DETAIL_FIELDS = ['visitDescription', 'visitDateTime', 'visitHeight', 'visitWeight', 'visitBp', 'visitPatientClass'];
 
   /** The visit's details under the form's flat field names. */
@@ -452,6 +453,7 @@
     const out = { ...values };
     for (const k of DATE_FIELDS) if (k in out) out[k] = fromLocalInput(out[k]);
     for (const k of ID_FIELDS) if (k in out) out[k] = out[k] ? Number(out[k]) : null;
+    if ('diagnosisCodeIds' in out) out.diagnosisCodeIds = JSON.parse(out.diagnosisCodeIds || '[]');
     for (const [key] of PLAYER_FIELDS) if (key in out) out[key] = out[key] ? JSON.parse(out[key]) : null;
     return out;
   }
@@ -469,10 +471,11 @@
     const centers = lists.imagingCenters.filter((c) => c.isActive || c.name === order?.imagingCenterName).map((c) => c.name);
     // An order written straight to the database may name a center that is not in the list: keep it selectable.
     if (order?.imagingCenterName && !centers.includes(order.imagingCenterName)) centers.unshift(order.imagingCenterName);
-    const procedure = named(kit.select('', optionsOf(lists.procedures, (p) => `${p.code} · ${p.description}`, order?.procedureCodeId), 'None'), 'procedureCodeId');
+    const procedurePicker = codePicker({ name: 'procedureCodeId', label: 'Procedure', rows: lists.procedures, selected: order?.procedureCodeId ? [order.procedureCodeId] : [], multiple: false, placeholder: 'Type a procedure code or any part of its description' });
+    const procedure = procedurePicker.hidden;
     const description = kit.input('orderDescription', { maxlength: '300' });
     // Picking a procedure fills an empty description with it.
-    procedure.addEventListener('change', () => {
+    procedure.addEventListener('input', () => {
       const p = lists.procedures.find((x) => String(x.id) === procedure.value);
       if (p && !description.value.trim()) {
         description.value = p.description;
@@ -485,9 +488,17 @@
         'Order',
         kit.field('Status', named(kit.select('', optionsOf(lists.statuses, (s) => s.name, order?.orderStatusId), 'Choose a status'), 'orderStatusId'), { required: true }),
         kit.field('Priority', named(kit.select('', optionsOf(lists.priorities, (p) => p.name, order?.orderPriorityId), 'Choose a priority'), 'orderPriorityId'), { required: true }),
-        kit.field('Procedure', procedure, { wide: true }),
+        procedurePicker.wrap,
         kit.field('Order description', description, { wide: true }),
-        kit.field('Diagnosis', named(kit.select('', optionsOf(lists.diagnoses, (d) => `${d.code} · ${d.description}`, order?.diagnosisCodeId), 'None'), 'diagnosisCodeId'), { wide: true }),
+        codePicker({
+          name: 'diagnosisCodeIds',
+          label: 'Diagnoses',
+          rows: lists.diagnoses,
+          selected: (order?.diagnoses || []).map((d) => d.id),
+          multiple: true,
+          placeholder: 'Type a diagnosis code or any part of its description',
+          hint: `Up to ${MAX_DIAGNOSES}. The first one is the primary diagnosis.`,
+        }).wrap,
         ...PLAYER_FIELDS.map(([key, label]) => personPicker(key, label, () => hospitalId, order?.[key] ?? null).wrap),
         kit.field('Imaging center', named(kit.select('', centers, centers.length ? 'None' : 'This hospital has no imaging centers'), 'imagingCenterName'), { wide: true }),
         kit.field('Accession number', kit.input('accessionNumber', { maxlength: '16', spellcheck: 'false', class: 'mono', placeholder: order ? '' : 'Generated when left blank' }), {
@@ -548,6 +559,133 @@
       values[k] = DATE_FIELDS.includes(k) ? toLocalInput(v) : ID_FIELDS.includes(k) ? (v ? String(v) : '') : v;
     }
     kit.fillValues(form, values);
+  }
+
+  /**
+   * Search-as-you-type picker over a hospital's code list (procedures or diagnoses): type any part of a code or its
+   * description, pick from the matches. The choice lives in a hidden input named `name` (a JSON array of ids when
+   * `multiple`, otherwise one id), so the form's change tracking sees it like any other field. With `multiple`
+   * the first pick is the primary one.
+   */
+  function codePicker({ name, label, rows, selected, multiple, placeholder, hint }) {
+    const byId = new Map(rows.map((r) => [r.id, r]));
+    let ids = selected.filter((id) => byId.has(id));
+    const hidden = kit.el('input', { type: 'hidden', name });
+    const box = kit.input('', { type: 'text', role: 'combobox', placeholder, 'aria-label': label, 'aria-expanded': 'false', autocomplete: 'off', spellcheck: 'false', maxlength: '100' });
+    const results = kit.el('ul', { class: 'patient-results code-results', role: 'listbox', hidden: true });
+    const chips = kit.el('div', { class: 'code-chips' });
+    let matches = [];
+    let active = -1;
+
+    const text = (r) => `${r.code} · ${r.description}${r.isActive ? '' : ' (inactive)'}`;
+    const store = () => {
+      hidden.value = multiple ? JSON.stringify(ids) : ids[0] ? String(ids[0]) : '';
+      hidden.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    const closeList = () => {
+      results.hidden = true;
+      box.setAttribute('aria-expanded', 'false');
+      active = -1;
+    };
+    const full = () => (multiple ? ids.length >= MAX_DIAGNOSES : ids.length >= 1);
+    const drawChips = () => {
+      chips.replaceChildren(
+        ...ids.map((id, i) => {
+          const r = byId.get(id);
+          return kit.el(
+            'span',
+            { class: 'code-chip' },
+            kit.el('span', { class: 'cell-main catalog-code', text: r.code }),
+            kit.el('span', { class: 'code-chip-desc', text: r.description + (r.isActive ? '' : ' (inactive)') }),
+            multiple && i === 0 && ids.length > 1 ? kit.el('span', { class: 'code-chip-primary', text: 'Primary' }) : null,
+            multiple && i > 0
+              ? kit.el('button', { type: 'button', class: 'code-chip-btn', text: 'Make primary', onclick: () => { ids = [id, ...ids.filter((x) => x !== id)]; store(); drawChips(); } })
+              : null,
+            kit.el('button', { type: 'button', class: 'code-chip-btn', 'aria-label': `Remove ${r.code}`, text: '×', onclick: () => { ids = ids.filter((x) => x !== id); store(); drawChips(); box.focus(); } })
+          );
+        })
+      );
+      box.hidden = !multiple && ids.length > 0;
+      box.disabled = full() && multiple;
+      if (multiple) box.placeholder = full() ? `Maximum of ${MAX_DIAGNOSES} reached` : placeholder;
+    };
+    const pick = (r) => {
+      ids = multiple ? [...ids, r.id] : [r.id];
+      box.value = '';
+      closeList();
+      store();
+      drawChips();
+      if (multiple) box.focus();
+    };
+    /** Every typed word must appear in the code or description; codes that start with the text come first. */
+    const find = (term) => {
+      const words = term.toLowerCase().split(/\s+/).filter(Boolean);
+      const q = term.trim().toLowerCase();
+      return rows
+        .filter((r) => r.isActive && !ids.includes(r.id) && words.every((w) => `${r.code} ${r.description}`.toLowerCase().includes(w)))
+        .sort((a, b) => Number(b.code.toLowerCase().startsWith(q)) - Number(a.code.toLowerCase().startsWith(q)))
+        .slice(0, 30);
+    };
+    const mark = () => {
+      [...results.children].forEach((li, i) => li.firstChild?.classList?.toggle('active', i === active));
+      results.children[active]?.scrollIntoView?.({ block: 'nearest' });
+    };
+    const draw = () => {
+      const term = box.value.trim();
+      if (!term) return closeList();
+      matches = find(term);
+      active = matches.length ? 0 : -1;
+      results.replaceChildren(
+        ...(matches.length
+          ? matches.map((r) => kit.el('li', null, kit.el('button', { type: 'button', role: 'option', tabindex: '-1', onmousedown: (e) => e.preventDefault(), onclick: () => pick(r) }, kit.el('strong', { class: 'catalog-code', text: r.code }), kit.el('span', { class: 'cell-sub', text: r.description }))))
+          : [kit.el('li', { class: 'muted', text: `No active code matches "${term}".` })])
+      );
+      results.hidden = false;
+      box.setAttribute('aria-expanded', 'true');
+      mark();
+    };
+    box.addEventListener('input', (e) => {
+      e.stopPropagation();
+      draw();
+    });
+    box.addEventListener('focus', draw);
+    box.addEventListener('blur', closeList);
+    box.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (!results.hidden && matches[active]) pick(matches[active]);
+      } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (results.hidden) draw();
+        else if (matches.length) {
+          active = (active + (e.key === 'ArrowDown' ? 1 : -1) + matches.length) % matches.length;
+          mark();
+        }
+      } else if (e.key === 'Escape' && !results.hidden) {
+        e.preventDefault();
+        e.stopPropagation();
+        closeList();
+      } else if (e.key === 'Backspace' && multiple && !box.value && ids.length) {
+        ids = ids.slice(0, -1);
+        store();
+        drawChips();
+      }
+    });
+
+    hidden.value = multiple ? JSON.stringify(ids) : ids[0] ? String(ids[0]) : '';
+    drawChips();
+    const wrap = kit.el(
+      'div',
+      { class: 'form-field wide', 'data-field': name },
+      kit.el('label', null, label),
+      hidden,
+      chips,
+      box,
+      results,
+      hint ? kit.el('div', { class: 'field-hint', text: hint }) : null,
+      kit.el('div', { class: 'field-error', hidden: true })
+    );
+    return { wrap, hidden };
   }
 
   /**
