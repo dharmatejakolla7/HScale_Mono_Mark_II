@@ -3284,3 +3284,37 @@ input.mono {
 .ins-head .ins-active { margin: 0; }
 .ins-empty { margin: 0 0 8px; color: var(--muted, #64748b); font-size: 14px; }
 .ins-actions { margin-top: 10px; }
+
+.pill.full {
+  background: #fff4e0;
+  color: #8a5a00;
+}
+
+.folder-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.folder-main,
+.folder-actions,
+.move-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.folder-path {
+  word-break: break-all;
+}
+
+.move-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}

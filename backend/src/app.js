@@ -12,6 +12,7 @@ const systemRoutes = require('./routes/system.routes');
 const directoryRoutes = require('./routes/directory.routes');
 const patientRoutes = require('./routes/patient.routes');
 const orderRoutes = require('./routes/order.routes');
+const settingsRoutes = require('./routes/settings.routes');
 const { readSession, requirePageAuth } = require('./middleware/auth');
 const { apiNotFound, errorHandler } = require('./middleware/errors');
 
@@ -63,6 +64,7 @@ function createApp() {
   app.use('/api/admin', directoryRoutes);
   app.use('/api/patients', patientRoutes);
   app.use('/api/orders', orderRoutes);
+app.use('/api/settings', settingsRoutes);
   app.use('/api', systemRoutes);
   app.use('/api', apiNotFound);
 

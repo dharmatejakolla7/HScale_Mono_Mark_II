@@ -321,7 +321,7 @@ router.get(
   '/privileges',
   can(P.USERS_ACCESS),
   asyncHandler(async (req, res) => {
-    res.json({ privileges: await privilegeService.listPrivileges() });
+    res.json({ privileges: await privilegeService.listVisiblePrivileges(req.user) });
   })
 );
 
