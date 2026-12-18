@@ -88,3 +88,14 @@ test('the app no longer stamps audit times in UTC', () => {
     assert.ok(!fs.readFileSync(path.join(dir, f), 'utf8').includes('SYSUTCDATETIME'), f);
   }
 });
+
+test('migration 041 re-patches the time-stamping modules, ASCII/LF and without 040 CREATE lookup limits', () => {
+  const m41 = fs.readFileSync(path.join(__dirname, '../../database/scripts/041_local_time_modules.sql'), 'utf8');
+  assert.ok(!/[^\x00-\x7F]/.test(m41), 'ASCII only');
+  assert.ok(!m41.includes('\r'), 'LF line endings');
+  for (const name of ['usp_OrderResults_Receive', 'usp_Visits_Open', 'TR_OrderProviders_Fill', 'TR_Users_SyncOrderProviders', 'TR_OrderDocuments_Events']) {
+    assert.ok(m41.includes(`dbo.${name}`), name);
+  }
+  assert.ok(/LIKE N'PROC%'/.test(m41) && /LIKE N'TRIGGER%'/.test(m41), 'finds CREATE followed by PROC/TRIGGER');
+  assert.ok(m41.includes('RAISERROR'), 'fails loudly when no CREATE is found');
+});
