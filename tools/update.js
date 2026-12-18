@@ -334,7 +334,7 @@ function realDeps({ root, env, workDir, log = console.log }) {
     async recordVersion(target) {
       if (!/^[0-9a-f]{40}$/.test(target.sha)) throw new Error('Unexpected commit id.');
       const pr = Number.isInteger(target.prNumber) ? target.prNumber : 'NULL';
-      migrate.query(server, `UPDATE [${dbName}].dbo.SystemVersion SET LastAppliedPrNumber = ISNULL(${pr}, LastAppliedPrNumber), LastAppliedCommitSha = '${target.sha}', LastAppliedAt = SYSUTCDATETIME(), UpdatedAt = SYSUTCDATETIME() WHERE SystemVersionId = 1;`);
+      migrate.query(server, `UPDATE [${dbName}].dbo.SystemVersion SET LastAppliedPrNumber = ISNULL(${pr}, LastAppliedPrNumber), LastAppliedCommitSha = '${target.sha}', LastAppliedAt = SYSDATETIMEOFFSET(), UpdatedAt = SYSDATETIMEOFFSET() WHERE SystemVersionId = 1;`);
       const vf = path.join(root, 'VERSION.json');
       let cur = {};
       try { cur = JSON.parse(fs.readFileSync(vf, 'utf8')); } catch { /* keep defaults */ }

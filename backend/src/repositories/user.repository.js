@@ -9,7 +9,7 @@ async function findForLogin(username) {
     .input('Username', sql.NVarChar(50), username)
     .query(`
       SELECT UserId, Username, PasswordHash, IsActive,
-             CAST(CASE WHEN LockoutUntil > SYSUTCDATETIME() THEN 1 ELSE 0 END AS BIT) AS IsLockedOut
+             CAST(CASE WHEN LockoutUntil > SYSDATETIMEOFFSET() THEN 1 ELSE 0 END AS BIT) AS IsLockedOut
       FROM dbo.Users
       WHERE Username = @Username;`);
   return result.recordset[0] || null;
@@ -64,8 +64,8 @@ async function setPassword(userId, passwordHash, mustChange, actorId) {
     .query(`
       DECLARE @Result TABLE (ChangedAt DATETIME2(3));
       UPDATE dbo.Users
-      SET PasswordHash = @Hash, MustChangePassword = @MustChange, PasswordChangedAt = SYSUTCDATETIME(),
-          FailedLoginCount = 0, LockoutUntil = NULL, UpdatedAt = SYSUTCDATETIME(), LASTUPDATEUSERID = @ActorId
+      SET PasswordHash = @Hash, MustChangePassword = @MustChange, PasswordChangedAt = SYSDATETIMEOFFSET(),
+          FailedLoginCount = 0, LockoutUntil = NULL, UpdatedAt = SYSDATETIMEOFFSET(), LASTUPDATEUSERID = @ActorId
       OUTPUT inserted.PasswordChangedAt INTO @Result (ChangedAt)
       WHERE UserId = @UserId;
       SELECT ChangedAt FROM @Result;`);
@@ -86,9 +86,9 @@ async function registerFailure(userId, maxAttempts, lockoutMinutes) {
       UPDATE dbo.Users
       SET FailedLoginCount = CASE WHEN FailedLoginCount + 1 >= @Max THEN 0 ELSE FailedLoginCount + 1 END,
           LockoutUntil     = CASE WHEN FailedLoginCount + 1 >= @Max
-                                  THEN DATEADD(MINUTE, @Minutes, SYSUTCDATETIME()) ELSE LockoutUntil END,
-          UpdatedAt        = SYSUTCDATETIME()
-      OUTPUT CAST(CASE WHEN inserted.LockoutUntil > SYSUTCDATETIME() THEN 1 ELSE 0 END AS BIT) INTO @Result (IsLockedOut)
+                                  THEN DATEADD(MINUTE, @Minutes, SYSDATETIMEOFFSET()) ELSE LockoutUntil END,
+          UpdatedAt        = SYSDATETIMEOFFSET()
+      OUTPUT CAST(CASE WHEN inserted.LockoutUntil > SYSDATETIMEOFFSET() THEN 1 ELSE 0 END AS BIT) INTO @Result (IsLockedOut)
       WHERE UserId = @UserId;
       SELECT IsLockedOut FROM @Result;`);
   return Boolean(result.recordset[0]?.IsLockedOut);
@@ -102,10 +102,10 @@ async function registerSuccess(userId) {
     .query(`
       UPDATE dbo.Users
       SET PreviousLoginAt  = LastLoginAt,
-          LastLoginAt      = SYSUTCDATETIME(),
+          LastLoginAt      = SYSDATETIMEOFFSET(),
           FailedLoginCount = 0,
           LockoutUntil     = NULL,
-          UpdatedAt        = SYSUTCDATETIME()
+          UpdatedAt        = SYSDATETIMEOFFSET()
       WHERE UserId = @UserId;`);
 }
 

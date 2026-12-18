@@ -37,7 +37,7 @@ async function set(key, value, actorId) {
       BEGIN TRAN;
       DECLARE @Old NVARCHAR(1000) = (SELECT SettingValue FROM dbo.SystemSettings WITH (UPDLOCK, HOLDLOCK) WHERE SettingKey = @Key);
       IF EXISTS (SELECT 1 FROM dbo.SystemSettings WHERE SettingKey = @Key)
-        UPDATE dbo.SystemSettings SET SettingValue = @Value, UpdatedAt = SYSUTCDATETIME(), UpdatedBy = @ActorId WHERE SettingKey = @Key;
+        UPDATE dbo.SystemSettings SET SettingValue = @Value, UpdatedAt = SYSDATETIMEOFFSET(), UpdatedBy = @ActorId WHERE SettingKey = @Key;
       ELSE
         INSERT INTO dbo.SystemSettings (SettingKey, SettingValue, UpdatedBy) VALUES (@Key, @Value, @ActorId);
       INSERT INTO dbo.SystemSettingHistory (SettingKey, OldValue, NewValue, ChangedBy) VALUES (@Key, @Old, @Value, @ActorId);

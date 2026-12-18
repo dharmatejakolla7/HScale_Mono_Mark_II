@@ -323,6 +323,16 @@ Every table with `LASTUPDATEUSERID` also has `LASTUPDATEUSER` (`NVARCHAR(100)`),
 - `dbo.usp_OrderResults_Receive` sets `LASTUPDATEUSER` to the sending application when it moves an order to
   Reported, so that change is attributed to it.
 
+## Timestamps and timezone (`040_local_time_offset.sql`)
+
+Every time column (`CreatedAt`, `UpdatedAt`, `EventAt`, `UploadedAt`, `EVENT_QUEUE.EVENT_TIME`, `LastLoginAt`, `OrderDateTime`, `StudyDateTime`, `ResultDateTime`, `VisitDateTime`, `SystemVersion`, `SchemaMigrations`, and so on) are `DATETIMEOFFSET` columns stamped with `SYSDATETIMEOFFSET()`: the SQL Server machine's local time plus its UTC offset. The browser shows every timestamp in that same timezone (with its abbreviation), so a time on screen matches the row in the database. Order date-time fields in the form are entered in the server's timezone too.
+
+- Rows written before the migration keep their instant and read as `+00:00`.
+- Order, study and visit times typed in the app are stored with the server's offset for that moment. An HL7 result time keeps its instant and is shown with the server's current offset, so across a daylight-saving change the clock part can differ by the shift while the instant stays correct.
+- The timezone is the one Windows is set to on the server; changing it takes effect after the service restarts.
+- The migration rebuilds a few indexes and rewrites the columns, so it takes longer on large tables. It has no down-migration: restore the `preupdate` backup to go back.
+- Mirth: `EVENT_TIME` now arrives as `DATETIMEOFFSET`; a reader that expects UTC must convert with `SWITCHOFFSET(EVENT_TIME, '+00:00')`.
+
 ## Update popup (`034_system_version.sql`)
 
 When a user signs in, the app checks GitHub (public API, no token) for pull requests merged into `main` after the

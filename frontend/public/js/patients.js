@@ -42,7 +42,7 @@
   /* ---------- List columns and sort (per browser) ---------- */
 
   const VIEW_KEY = 'hscale.patients.view.v1';
-  const DT = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+  const DT = { format: (v) => window.HScaleTime.formatDateTime(v) };
   const text = (v) => v || '—';
   const COLUMNS = [
     {

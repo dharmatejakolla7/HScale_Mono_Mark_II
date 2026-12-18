@@ -108,7 +108,7 @@ async function updateRecord(kind, id, changes, version, actorId, extraSql = '', 
     .input('ActorId', sql.Int, actorId);
   const keys = bind(request, columns, changes);
   extraInputs(request);
-  const sets = [...keys.map((k) => `${columns[k].column} = @f_${k}`), 'UpdatedAt = SYSUTCDATETIME()', 'LASTUPDATEUSERID = @ActorId'];
+  const sets = [...keys.map((k) => `${columns[k].column} = @f_${k}`), 'UpdatedAt = SYSDATETIMEOFFSET()', 'LASTUPDATEUSERID = @ActorId'];
   const result = await request.query(`
     SET XACT_ABORT ON;
     BEGIN TRAN;

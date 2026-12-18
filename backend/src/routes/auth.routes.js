@@ -7,6 +7,7 @@ const authService = require('../services/auth.service');
 const updateCheck = require('../services/update-check.service');
 const { requireAuth } = require('../middleware/auth');
 const { asyncHandler } = require('../middleware/errors');
+const { serverTimeZone } = require('../utils/server-time');
 
 const router = express.Router();
 
@@ -57,7 +58,7 @@ router.post('/logout', (req, res) => {
 router.get('/me', requireAuth, (req, res) => {
   const { passwordChangedAt, access, ...user } = req.user;
   // privilegesByHospital lets the browser show only the buttons that will work at each hospital.
-  res.json({ user: { ...user, privilegesByHospital: access.byHospital }, session: { expiresAt: new Date(req.session.exp * 1000) } });
+  res.json({ user: { ...user, privilegesByHospital: access.byHospital }, session: { expiresAt: new Date(req.session.exp * 1000) }, server: { timeZone: serverTimeZone() } });
 });
 
 // Any signed-in user can change their own password. Other sessions of this user are signed out;
