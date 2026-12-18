@@ -2,6 +2,7 @@
 
 const { sql, getPool } = require('../db/pool');
 const { auditActorName } = require('./patient.repository');
+const { toServerIso } = require('../utils/server-time');
 
 const toVersion = (rowVer) => Buffer.from(rowVer).toString('hex');
 const fromVersion = (hex) => Buffer.from(hex, 'hex');
@@ -19,8 +20,8 @@ const ORDER_COLUMNS = {
   procedureCodeId: { column: 'ProcedureCodeId', type: sql.Int },
   diagnosisCodeId: { column: 'DiagnosisCodeId', type: sql.Int },
   orderDescription: { column: 'OrderDescription', type: sql.NVarChar(300) },
-  orderDateTime: { column: 'OrderDateTime', type: sql.DateTime2(0), isDateTime: true },
-  studyDateTime: { column: 'StudyDateTime', type: sql.DateTime2(0), isDateTime: true },
+  orderDateTime: { column: 'OrderDateTime', type: sql.VarChar(40), isDateTime: true },
+  studyDateTime: { column: 'StudyDateTime', type: sql.VarChar(40), isDateTime: true },
   history: { column: 'History', type: sql.NVarChar(4000) },
   comments: { column: 'Comments', type: sql.NVarChar(4000) },
   clinicalNotes: { column: 'ClinicalNotes', type: sql.NVarChar(sql.MAX) },
@@ -32,7 +33,7 @@ const ORDER_COLUMNS = {
 /** Editable dbo.Visits columns, keyed by API field name. */
 const VISIT_COLUMNS = {
   description: { column: 'VisitDescription', type: sql.NVarChar(400) },
-  dateTime: { column: 'VisitDateTime', type: sql.DateTime2(0), isDateTime: true },
+  dateTime: { column: 'VisitDateTime', type: sql.VarChar(40), isDateTime: true },
   height: { column: 'Height', type: sql.Decimal(5, 1) },
   weight: { column: 'Weight', type: sql.Decimal(5, 1) },
   bp: { column: 'BP', type: sql.NVarChar(20) },
@@ -250,11 +251,15 @@ async function getOrder(id) {
   return order;
 }
 
+/** Date-times travel as text with the server's offset and are stored as DATETIMEOFFSET. */
+const orderParam = (key) => (ORDER_COLUMNS[key].isDateTime ? `CAST(@f_${key} AS DATETIMEOFFSET(0))` : `@f_${key}`);
+const visitParam = (key) => (VISIT_COLUMNS[key].isDateTime ? `CAST(@v_${key} AS DATETIMEOFFSET(0))` : `@v_${key}`);
+
 function bind(request, values) {
   return Object.keys(values).map((key) => {
     const col = ORDER_COLUMNS[key];
     if (!col) throw new Error(`Unknown order field: ${key}`);
-    request.input(`f_${key}`, col.type, col.isDateTime && values[key] ? new Date(values[key]) : values[key] ?? null);
+    request.input(`f_${key}`, col.type, col.isDateTime && values[key] ? toServerIso(values[key]) : values[key] ?? null);
     return key;
   });
 }
@@ -294,7 +299,7 @@ function bindVisit(request, fields) {
   return Object.keys(fields).map((key) => {
     const col = VISIT_COLUMNS[key];
     if (!col) throw new Error(`Unknown visit field: ${key}`);
-    request.input(`v_${key}`, col.type, col.isDateTime && fields[key] ? new Date(fields[key]) : fields[key] ?? null);
+    request.input(`v_${key}`, col.type, col.isDateTime && fields[key] ? toServerIso(fields[key]) : fields[key] ?? null);
     return key;
   });
 }
@@ -350,7 +355,7 @@ async function createOrder(hospitalId, internalPatientId, values, actorId, playe
     DECLARE @NewVisit TABLE (InternalVisitId BIGINT);
     INSERT INTO dbo.Visits (HospitalId, InternalPatientId, ${vkeys.map((k) => `${VISIT_COLUMNS[k].column}, `).join('')}CreatedBy, LASTUPDATEUSERID)
     OUTPUT inserted.InternalVisitId INTO @NewVisit (InternalVisitId)
-    SELECT @HospitalId, p.InternalPatientId, ${vkeys.map((k) => `@v_${k}, `).join('')}@ActorId, @ActorId
+    SELECT @HospitalId, p.InternalPatientId, ${vkeys.map((k) => `${visitParam(k)}, `).join('')}@ActorId, @ActorId
     FROM dbo.Patients p WHERE p.InternalPatientId = @PatientKey;
     DECLARE @VisitId BIGINT = (SELECT InternalVisitId FROM @NewVisit);`;
   }
@@ -361,7 +366,7 @@ async function createOrder(hospitalId, internalPatientId, values, actorId, playe
     DECLARE @New TABLE (InternalOrderId BIGINT);
     INSERT INTO dbo.Orders (HospitalId, InternalPatientId, PatientId, IssuerOfPatientId, InternalVisitId, ${keys.map((k) => ORDER_COLUMNS[k].column).join(', ')}, CreatedBy, LASTUPDATEUSERID)
     OUTPUT inserted.InternalOrderId INTO @New (InternalOrderId)
-    SELECT @HospitalId, p.InternalPatientId, p.PatientId, p.IssuerOfPatientId, @VisitId, ${keys.map((k) => `@f_${k}`).join(', ')}, @ActorId, @ActorId
+    SELECT @HospitalId, p.InternalPatientId, p.PatientId, p.IssuerOfPatientId, @VisitId, ${keys.map((k) => orderParam(k)).join(', ')}, @ActorId, @ActorId
     FROM dbo.Patients p WHERE p.InternalPatientId = @PatientKey;
     DECLARE @OrderId BIGINT = (SELECT InternalOrderId FROM @New);
     ${Object.keys(players || {}).length || diagnoses?.length ? `IF @OrderId IS NOT NULL\n    BEGIN\n        EXEC sp_set_session_context N'HScaleOrderCreate', @OrderId;\n        ${playersSql(request, players)}${diagnosesSql(request, hospitalId, diagnoses?.length ? diagnoses : undefined)}\n        EXEC sp_set_session_context N'HScaleOrderCreate', NULL;\n    END` : ''}
@@ -379,14 +384,14 @@ async function updateOrder(id, changes, version, actorId, players, visitUpdate =
   const request = pool.request().input('Id', sql.BigInt, id).input('Version', sql.Binary(8), fromVersion(version)).input('ActorId', sql.Int, actorId);
   const keys = bind(request, changes);
   // Only a player changing still bumps the row version, so a concurrent edit of the order is still detected.
-  const sets = [...keys.map((k) => `${ORDER_COLUMNS[k].column} = @f_${k}`), 'UpdatedAt = SYSUTCDATETIME()', 'LASTUPDATEUSERID = @ActorId'];
+  const sets = [...keys.map((k) => `${ORDER_COLUMNS[k].column} = ${orderParam(k)}`), 'UpdatedAt = SYSDATETIMEOFFSET()', 'LASTUPDATEUSERID = @ActorId'];
   let visitSql = '';
   if (visitUpdate?.mode === 'update') {
     // Edit the visit's details; a stale visit version rolls everything back like a stale order version does.
     const vkeys = bindVisit(request, visitUpdate.fields);
     request.input('VisitIdEdit', sql.BigInt, visitUpdate.id).input('VisitVersion', sql.Binary(8), fromVersion(visitUpdate.version));
     visitSql = `
-    UPDATE dbo.Visits SET ${[...vkeys.map((k) => `${VISIT_COLUMNS[k].column} = @v_${k}`), 'UpdatedAt = SYSUTCDATETIME()', 'LASTUPDATEUSERID = @ActorId'].join(', ')}
+    UPDATE dbo.Visits SET ${[...vkeys.map((k) => `${VISIT_COLUMNS[k].column} = ${visitParam(k)}`), 'UpdatedAt = SYSDATETIMEOFFSET()', 'LASTUPDATEUSERID = @ActorId'].join(', ')}
     WHERE InternalVisitId = @VisitIdEdit AND RowVer = @VisitVersion;
     IF @@ROWCOUNT = 0
     BEGIN
@@ -401,7 +406,7 @@ async function updateOrder(id, changes, version, actorId, players, visitUpdate =
     DECLARE @NewVisit TABLE (InternalVisitId BIGINT);
     INSERT INTO dbo.Visits (HospitalId, InternalPatientId, ${vkeys.map((k) => `${VISIT_COLUMNS[k].column}, `).join('')}CreatedBy, LASTUPDATEUSERID)
     OUTPUT inserted.InternalVisitId INTO @NewVisit (InternalVisitId)
-    SELECT o.HospitalId, o.InternalPatientId, ${vkeys.map((k) => `@v_${k}, `).join('')}@ActorId, @ActorId
+    SELECT o.HospitalId, o.InternalPatientId, ${vkeys.map((k) => `${visitParam(k)}, `).join('')}@ActorId, @ActorId
     FROM dbo.Orders o WHERE o.InternalOrderId = @Id;`;
     sets.unshift('InternalVisitId = (SELECT InternalVisitId FROM @NewVisit)');
   }
@@ -623,7 +628,7 @@ async function addDocument({ orderId, type, title, path, fileName, mimeType, siz
 
       IF @Type = N'Report' AND EXISTS (SELECT 1 FROM @New)
           UPDATE o
-          SET OrderStatusId = rs.OrderStatusId, UpdatedAt = SYSUTCDATETIME(), LASTUPDATEUSERID = @ActorId
+          SET OrderStatusId = rs.OrderStatusId, UpdatedAt = SYSDATETIMEOFFSET(), LASTUPDATEUSERID = @ActorId
           FROM dbo.Orders o
           JOIN dbo.OrderStatuses cur ON cur.OrderStatusId = o.OrderStatusId
           JOIN dbo.OrderStatuses rs ON rs.HospitalId = o.HospitalId AND rs.StatusCode = N'REPORTED' AND rs.IsActive = 1
@@ -673,7 +678,7 @@ async function addAuditEvent({ orderId, type, userId, detail = null, dedupeMinut
         AND (@Dedupe = 0 OR NOT EXISTS (
               SELECT 1 FROM dbo.StudyAuditLog a
               WHERE a.InternalOrderId = @Id AND a.EventType = @Type AND a.UserId = @UserId
-                AND a.EventAt >= DATEADD(MINUTE, -@Dedupe, SYSUTCDATETIME())));`);
+                AND a.EventAt >= DATEADD(MINUTE, -@Dedupe, SYSDATETIMEOFFSET())));`);
 }
 
 /** The order's audit trail, oldest first. */

@@ -16,7 +16,7 @@
   const listsCache = new Map();
 
   const VIEW_KEY = 'hscale.orders.view.v1';
-  const DT = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+  const DT = { format: (v) => window.HScaleTime.formatDateTime(v) };
   const D = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
   // People on an order (PlayerType 0..3 on the server): API field -> label.
   const PLAYER_FIELDS = [
@@ -165,17 +165,19 @@
     }
   }
 
-  /** Local-day boundaries of the chosen range, as UTC ISO strings. */
+  /** Day boundaries of the chosen range in the server's timezone, as UTC ISO strings. */
   function range() {
     const r = $('order-range').value;
     if (r === 'all') return {};
-    const start = new Date();
-    start.setHours(0, 0, 0, 0);
-    const end = new Date(start);
-    end.setDate(end.getDate() + 1);
+    const T = window.HScaleTime;
+    const today = T.toInput(new Date().toISOString()).slice(0, 10);
+    const dayStart = (offsetDays) => {
+      const d = new Date(`${today}T00:00:00Z`);
+      d.setUTCDate(d.getUTCDate() + offsetDays);
+      return T.fromInput(`${d.toISOString().slice(0, 10)}T00:00`);
+    };
     const days = { today: 0, '7d': 6, '30d': 29, '90d': 89 }[r] ?? 29;
-    start.setDate(start.getDate() - days);
-    return { from: start.toISOString(), to: r === 'today' ? end.toISOString() : null };
+    return { from: dayStart(-days), to: r === 'today' ? dayStart(1) : null };
   }
 
   async function load() {
@@ -459,14 +461,9 @@
 
   /* ---------- Order form ---------- */
 
-  /** <input type="datetime-local"> works in local time; the API takes UTC ISO strings. */
-  const toLocalInput = (iso) => {
-    if (!iso) return '';
-    const d = new Date(iso);
-    const pad = (n) => String(n).padStart(2, '0');
-    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-  };
-  const fromLocalInput = (v) => (v ? new Date(v).toISOString() : null);
+  /** <input type="datetime-local"> holds the server's wall-clock time; the API takes UTC ISO strings. */
+  const toLocalInput = (iso) => window.HScaleTime.toInput(iso);
+  const fromLocalInput = (v) => window.HScaleTime.fromInput(v);
   const DATE_FIELDS = ['orderDateTime', 'studyDateTime', 'visitDateTime'];
   const ID_FIELDS = ['orderStatusId', 'orderPriorityId', 'procedureCodeId', 'visitId'];
   const MAX_DIAGNOSES = 10;

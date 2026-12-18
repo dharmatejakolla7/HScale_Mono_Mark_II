@@ -162,7 +162,7 @@ async function setSystemAdmin(userId, value, actorId) {
     .query(`
       SET XACT_ABORT ON;
       BEGIN TRAN;
-      UPDATE dbo.Users SET IsSystemAdmin = @Value, UpdatedAt = SYSUTCDATETIME(), LASTUPDATEUSERID = @ActorId WHERE UserId = @UserId;
+      UPDATE dbo.Users SET IsSystemAdmin = @Value, UpdatedAt = SYSDATETIMEOFFSET(), LASTUPDATEUSERID = @ActorId WHERE UserId = @UserId;
       -- Each hospital's own System Administrator role.
       DECLARE @AdminRoles TABLE (HospitalId INT PRIMARY KEY, RoleId INT);
       INSERT INTO @AdminRoles SELECT HospitalId, RoleId FROM dbo.Roles WHERE RoleCode = N'ADMIN' AND HospitalId IS NOT NULL;

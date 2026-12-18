@@ -127,7 +127,7 @@ function ensureTable(server, dbName) {
        CREATE TABLE dbo.SchemaMigrations (
          ScriptName NVARCHAR(200) NOT NULL CONSTRAINT PK_SchemaMigrations PRIMARY KEY,
          Checksum   CHAR(64)      NOT NULL,
-         AppliedAt  DATETIME2(0)  NOT NULL CONSTRAINT DF_SchemaMigrations_AppliedAt DEFAULT SYSUTCDATETIME(),
+         AppliedAt  DATETIMEOFFSET(0) NOT NULL CONSTRAINT DF_SchemaMigrations_AppliedAt DEFAULT SYSDATETIMEOFFSET(),
          Baselined  BIT           NOT NULL CONSTRAINT DF_SchemaMigrations_Baselined DEFAULT 0
        );`
   );

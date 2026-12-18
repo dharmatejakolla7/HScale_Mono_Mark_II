@@ -33,9 +33,9 @@ async function add(folderPath, active, actorId) {
   await request.query(`
     SET XACT_ABORT ON;
     BEGIN TRAN;
-    IF @Active = 1 UPDATE dbo.DocumentFolders SET IsActive = 0, FullSince = SYSUTCDATETIME() WHERE IsActive = 1;
+    IF @Active = 1 UPDATE dbo.DocumentFolders SET IsActive = 0, FullSince = SYSDATETIMEOFFSET() WHERE IsActive = 1;
     INSERT INTO dbo.DocumentFolders (FolderPath, IsActive, AddedBy, FullSince)
-    VALUES (@Path, @Active, @ActorId, CASE WHEN @Active = 1 THEN NULL ELSE SYSUTCDATETIME() END);
+    VALUES (@Path, @Active, @ActorId, CASE WHEN @Active = 1 THEN NULL ELSE SYSDATETIMEOFFSET() END);
     INSERT INTO dbo.SystemSettingHistory (SettingKey, NewValue, ChangedBy) VALUES ('${HISTORY_KEY}', @Text, @ActorId);
     COMMIT;`);
 }
@@ -50,7 +50,7 @@ async function seed(folders) {
       .input('Active', sql.Bit, f.active)
       .query(`
         IF NOT EXISTS (SELECT 1 FROM dbo.DocumentFolders WHERE FolderPath = @Path)
-          INSERT INTO dbo.DocumentFolders (FolderPath, IsActive, FullSince) VALUES (@Path, @Active, CASE WHEN @Active = 1 THEN NULL ELSE SYSUTCDATETIME() END);`);
+          INSERT INTO dbo.DocumentFolders (FolderPath, IsActive, FullSince) VALUES (@Path, @Active, CASE WHEN @Active = 1 THEN NULL ELSE SYSDATETIMEOFFSET() END);`);
   }
 }
 
@@ -61,7 +61,7 @@ async function activate(id, folderPath, actorId) {
   await request.query(`
     SET XACT_ABORT ON;
     BEGIN TRAN;
-    UPDATE dbo.DocumentFolders SET IsActive = 0, FullSince = SYSUTCDATETIME() WHERE IsActive = 1 AND FolderId <> @Id;
+    UPDATE dbo.DocumentFolders SET IsActive = 0, FullSince = SYSDATETIMEOFFSET() WHERE IsActive = 1 AND FolderId <> @Id;
     UPDATE dbo.DocumentFolders SET IsActive = 1, FullSince = NULL WHERE FolderId = @Id;
     INSERT INTO dbo.SystemSettingHistory (SettingKey, NewValue, ChangedBy) VALUES ('${HISTORY_KEY}', @Text, @ActorId);
     COMMIT;`);

@@ -317,7 +317,7 @@ async function updatePatient(internalPatientId, fieldChanges, version, actorId, 
     .input('ExpectedUpdates', sql.Int, policyUpdates.length)
     .input('NewPolicies', sql.NVarChar(sql.MAX), policyInserts.length ? JSON.stringify(policyInserts) : null);
   const keys = bind(request, fieldChanges);
-  const sets = [...keys.map((k) => `${PATIENT_COLUMNS[k].column} = @f_${k}`), 'UpdatedAt = SYSUTCDATETIME()', 'LASTUPDATEUSERID = @ActorId'];
+  const sets = [...keys.map((k) => `${PATIENT_COLUMNS[k].column} = @f_${k}`), 'UpdatedAt = SYSDATETIMEOFFSET()', 'LASTUPDATEUSERID = @ActorId'];
   const patientSql = keys.length
     ? `UPDATE dbo.Patients SET ${sets.join(', ')} WHERE InternalPatientId = @Id AND RowVer = @Version;
        IF @@ROWCOUNT = 0 THROW 51001, 'Stale patient.', 1;`
@@ -334,7 +334,7 @@ async function updatePatient(internalPatientId, fieldChanges, version, actorId, 
                SubscriberPrefix = j.SubscriberPrefix, SubscriberFirstName = j.SubscriberFirstName, SubscriberMiddleName = j.SubscriberMiddleName, SubscriberLastName = j.SubscriberLastName, SubscriberSuffix = j.SubscriberSuffix, SubscriberAddressLine1 = j.SubscriberAddressLine1, SubscriberCity = j.SubscriberCity, SubscriberStateProvince = j.SubscriberStateProvince, SubscriberPostalCode = j.SubscriberPostalCode, SubscriberCountry = j.SubscriberCountry,
                SubscriberBirthDate = j.SubscriberBirthDate, EffectiveDate = j.EffectiveDate,
                ExpirationDate = j.ExpirationDate, IsActive = j.IsActive, Notes = j.Notes,
-               UpdatedAt = SYSUTCDATETIME(), LASTUPDATEUSERID = @ActorId
+               UpdatedAt = SYSDATETIMEOFFSET(), LASTUPDATEUSERID = @ActorId
         FROM dbo.PatientInsurances pi
         JOIN OPENJSON(@PolicyUpdates) WITH (Id BIGINT '$.id', Version VARCHAR(16) '$.version', ${INSURANCE_JSON_COLUMNS}) j
           ON j.Id = pi.InternalPatientInsuranceId AND pi.InternalPatientId = @Id AND pi.RowVer = CONVERT(BINARY(8), CONCAT('0x', j.Version), 1);
@@ -477,7 +477,7 @@ async function addAuditEvent({ patientId, type, userId, hospitalId = null, detai
         AND (@Dedupe = 0 OR NOT EXISTS (
               SELECT 1 FROM dbo.PatientAuditLog a
               WHERE a.InternalPatientId = @Id AND a.EventType = @Type AND a.UserId = @UserId
-                AND a.EventAt >= DATEADD(MINUTE, -@Dedupe, SYSUTCDATETIME())));`);
+                AND a.EventAt >= DATEADD(MINUTE, -@Dedupe, SYSDATETIMEOFFSET())));`);
 }
 
 /**

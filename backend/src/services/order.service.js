@@ -707,8 +707,11 @@ const AUDIT_FIELD_LABELS = {
 function auditValue(column, value) {
   if (value === null || value === undefined) return null;
   if (column === 'ChargePosted') return value === 'true' || value === '1' ? 'Yes' : 'No';
-  // Stored as UTC; shown in the browser's time zone.
-  if ((column === 'OrderDateTime' || column === 'StudyDateTime') && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(value)) return { utc: `${value.slice(0, 19)}Z` };
+  // New rows carry an offset; rows audited before the move to server time are UTC without one.
+  if ((column === 'OrderDateTime' || column === 'StudyDateTime') && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(value)) {
+    const instant = /(Z|[+-]\d{2}:\d{2})$/.test(value) ? new Date(value) : new Date(`${value.slice(0, 19)}Z`);
+    if (!Number.isNaN(instant.getTime())) return { utc: instant.toISOString() };
+  }
   return value;
 }
 

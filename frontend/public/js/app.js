@@ -17,9 +17,10 @@
   let sessionExpiresAt = null;
   let lastFocused = null;
 
-  const dateFmt = new Intl.DateTimeFormat(undefined, { dateStyle: 'full' });
-  const dateTimeFmt = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
-  const timeFmt = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' });
+  const T = window.HScaleTime;
+  const dateFmt = { format: (v) => T.format(v, { dateStyle: 'full' }) };
+  const dateTimeFmt = { format: (v) => T.formatDateTime(v) };
+  const timeFmt = { format: (v) => T.format(v, { hour: '2-digit', minute: '2-digit' }) };
 
   function greeting(date = new Date()) {
     const h = date.getHours();
@@ -514,6 +515,7 @@
     }
     const body = await res.json();
     currentUser = body.user;
+    T.setZone(body.server?.timeZone);
     sessionExpiresAt = new Date(body.session.expiresAt);
     renderUser(currentUser);
     loadStatus();

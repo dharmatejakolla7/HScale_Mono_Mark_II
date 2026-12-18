@@ -189,7 +189,7 @@ async function updateRole(roleId, changes, version, actorId) {
   const result = await request.query(`
     DECLARE @Result TABLE (RowVer BINARY(8));
     UPDATE dbo.Roles
-    SET ${[...sets, 'UpdatedAt = SYSUTCDATETIME()', 'LASTUPDATEUSERID = @ActorId'].join(', ')}
+    SET ${[...sets, 'UpdatedAt = SYSDATETIMEOFFSET()', 'LASTUPDATEUSERID = @ActorId'].join(', ')}
     OUTPUT inserted.RowVer INTO @Result (RowVer)
     WHERE RoleId = @RoleId AND RowVer = @Version;
     SELECT RowVer FROM @Result;`);
@@ -279,7 +279,7 @@ async function listUsers(roleCode, hospitalIds = null) {
       SELECT u.UserId, u.Username, u.DisplayName, u.Prefix, u.FirstName, u.LastName,
              u.Email, u.MobilePhone, u.WorkPhone, u.WorkPhoneExt, u.City, u.StateProvince,
              u.IsActive, u.IsSystemAdmin, u.LastLoginAt,
-             CAST(CASE WHEN u.LockoutUntil > SYSUTCDATETIME() THEN 1 ELSE 0 END AS BIT) AS IsLockedOut,
+             CAST(CASE WHEN u.LockoutUntil > SYSDATETIMEOFFSET() THEN 1 ELSE 0 END AS BIT) AS IsLockedOut,
              uh.HospitalId, h.HospitalName, r.RoleCode, r.RoleName
       FROM dbo.Users u
       JOIN dbo.UserHospitals uh ON uh.UserId = u.UserId
@@ -331,7 +331,7 @@ async function getUserForEdit(userId) {
     .query(`
       SELECT u.UserId, u.Username, u.DisplayName, u.RowVer, u.MustChangePassword, u.LastLoginAt, u.IsSystemAdmin,
              u.CreatedAt, u.UpdatedAt, r.RoleCode, r.RoleName, COALESCE(upd.DisplayName, u.LASTUPDATEUSER) AS UpdatedByName,
-             CAST(CASE WHEN u.LockoutUntil > SYSUTCDATETIME() THEN 1 ELSE 0 END AS BIT) AS IsLockedOut,
+             CAST(CASE WHEN u.LockoutUntil > SYSDATETIMEOFFSET() THEN 1 ELSE 0 END AS BIT) AS IsLockedOut,
              ${columns}
       FROM dbo.Users u
       JOIN dbo.Roles r ON r.RoleId = u.RoleId
@@ -439,7 +439,7 @@ async function updateUser(userId, changes, displayName, version, actorId, member
   const replaceMemberships = memberships !== undefined;
   if (replaceMemberships) {
     request.input('Memberships', sql.NVarChar(sql.MAX), JSON.stringify(memberships));
-    sets.push('MembershipsUpdatedAt = SYSUTCDATETIME()');
+    sets.push('MembershipsUpdatedAt = SYSDATETIMEOFFSET()');
   }
 
   // OUTPUT needs INTO here: dbo.Users has a trigger.
@@ -449,7 +449,7 @@ async function updateUser(userId, changes, displayName, version, actorId, member
 
     DECLARE @Result TABLE (RowVer BINARY(8));
     UPDATE dbo.Users
-    SET ${[...sets, 'UpdatedAt = SYSUTCDATETIME()', 'LASTUPDATEUSERID = @ActorId'].join(', ')}
+    SET ${[...sets, 'UpdatedAt = SYSDATETIMEOFFSET()', 'LASTUPDATEUSERID = @ActorId'].join(', ')}
     OUTPUT inserted.RowVer INTO @Result (RowVer)
     WHERE UserId = @UserId AND RowVer = @Version;
 
