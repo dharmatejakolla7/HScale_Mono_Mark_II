@@ -39,6 +39,172 @@
     return lookups;
   }
 
+  /* ---------- List columns and sort (per browser) ---------- */
+
+  const VIEW_KEY = 'hscale.patients.view.v1';
+  const DT = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+  const text = (v) => v || '—';
+  const COLUMNS = [
+    {
+      key: 'patient',
+      label: 'Patient',
+      default: true,
+      value: (p) => `${p.lastName}, ${p.firstName}`,
+      cell: (p) =>
+        kit.el(
+          'button',
+          { type: 'button', class: 'user-link', 'aria-label': `Open chart for ${fullName(p)}` },
+          kit.el('span', { class: 'avatar patient-avatar', text: helpers.initials(`${p.firstName} ${p.lastName}`) }),
+          kit.el('span', null, kit.el('span', { class: 'cell-main', text: `${p.lastName}, ${p.firstName}${p.middleName ? ` ${p.middleName[0]}.` : ''}` }), kit.el('span', { class: 'cell-sub', text: p.patientId }))
+        ),
+    },
+    { key: 'patientId', label: 'Patient ID', value: (p) => p.patientId, cell: (p) => text(p.patientId) },
+    { key: 'issuer', label: 'Issuer', value: (p) => p.issuerOfPatientId, cell: (p) => text(p.issuerOfPatientId) },
+    { key: 'dob', label: 'Date of birth', default: true, value: (p) => p.dateOfBirth, cell: (p) => text(formatDob(p.dateOfBirth)) },
+    { key: 'sex', label: 'Sex', default: true, value: (p) => p.sex, cell: (p) => text(p.sex) },
+    { key: 'phone', label: 'Phone', default: true, value: (p) => p.mobilePhone || p.homePhone, cell: (p) => text(p.mobilePhone || p.homePhone) },
+    { key: 'city', label: 'City', value: (p) => p.city, cell: (p) => text(p.city) },
+    { key: 'state', label: 'State / province', value: (p) => p.stateProvince, cell: (p) => text(p.stateProvince) },
+    { key: 'hospitals', label: 'Hospitals', default: true, value: (p) => p.hospitals, cell: (p) => text(p.hospitals) },
+    {
+      key: 'documents',
+      label: 'Documents',
+      default: true,
+      value: (p) => p.documentCount,
+      cell: (p) => kit.el('span', { class: `badge ${p.documentCount ? 'ok' : 'muted'}`, text: String(p.documentCount) }),
+    },
+    { key: 'updatedAt', label: 'Last updated', value: (p) => p.updatedAt, cell: (p) => (p.updatedAt ? DT.format(new Date(p.updatedAt)) : '—') },
+  ];
+  const COLUMN = Object.fromEntries(COLUMNS.map((c) => [c.key, c]));
+  const DEFAULT_VIEW = () => ({ columns: COLUMNS.filter((c) => c.default).map((c) => c.key), sort: { key: 'patient', dir: 1 } });
+  let view = DEFAULT_VIEW();
+  let patientList = [];
+
+  function loadView() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(VIEW_KEY) || 'null');
+      if (!saved) return;
+      const columns = (saved.columns || []).filter((k) => COLUMN[k]);
+      view = {
+        columns: columns.length ? columns : DEFAULT_VIEW().columns,
+        sort: COLUMN[saved.sort?.key] ? { key: saved.sort.key, dir: saved.sort.dir === -1 ? -1 : 1 } : DEFAULT_VIEW().sort,
+      };
+    } catch {
+      view = DEFAULT_VIEW();
+    }
+  }
+
+  function saveView() {
+    try {
+      localStorage.setItem(VIEW_KEY, JSON.stringify(view));
+    } catch {
+      /* Storage blocked: the view just is not remembered. */
+    }
+  }
+
+  const compare = (a, b) => {
+    const none = (v) => v === null || v === undefined || v === '';
+    if (none(a) && none(b)) return 0;
+    if (none(a)) return 1;
+    if (none(b)) return -1;
+    if (typeof a === 'number' && typeof b === 'number') return a - b;
+    return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
+  };
+
+  function headerCell(col) {
+    const active = view.sort.key === col.key;
+    return kit.el(
+      'th',
+      { scope: 'col', 'aria-sort': active ? (view.sort.dir === 1 ? 'ascending' : 'descending') : 'none' },
+      kit.el(
+        'button',
+        {
+          type: 'button',
+          class: 'sort-btn',
+          onclick: () => {
+            view.sort = { key: col.key, dir: active ? -view.sort.dir : 1 };
+            saveView();
+            renderList();
+          },
+        },
+        col.label,
+        kit.el('span', { class: 'sort-arrow', 'aria-hidden': 'true', text: active ? (view.sort.dir === 1 ? '▲' : '▼') : '↕' })
+      )
+    );
+  }
+
+  function openColumns() {
+    const order = [...view.columns, ...COLUMNS.map((c) => c.key).filter((k) => !view.columns.includes(k))];
+    const chosen = new Set(view.columns);
+    const list = kit.el('ol', { class: 'column-list' });
+    const draw = () => {
+      list.replaceChildren(
+        ...order.map((key, i) => {
+          const c = COLUMN[key];
+          const box = kit.el('input', { type: 'checkbox', checked: chosen.has(key), 'aria-label': `Show ${c.label}` });
+          box.addEventListener('change', (e) => {
+            e.stopPropagation();
+            if (box.checked) chosen.add(key);
+            else chosen.delete(key);
+          });
+          const move = (delta) => {
+            const j = i + delta;
+            if (j < 0 || j >= order.length) return;
+            [order[i], order[j]] = [order[j], order[i]];
+            draw();
+            list.children[j]?.querySelector(`button[data-dir="${delta}"]`)?.focus();
+          };
+          return kit.el(
+            'li',
+            { class: 'column-item' },
+            kit.el('label', { class: 'column-name' }, box, kit.el('span', { text: c.label })),
+            kit.el('button', { type: 'button', class: 'btn btn-ghost btn-sm', 'data-dir': '-1', 'aria-label': `Move ${c.label} left`, disabled: i === 0, text: '↑', onclick: () => move(-1) }),
+            kit.el('button', { type: 'button', class: 'btn btn-ghost btn-sm', 'data-dir': '1', 'aria-label': `Move ${c.label} right`, disabled: i === order.length - 1, text: '↓', onclick: () => move(1) })
+          );
+        })
+      );
+    };
+    draw();
+    const form = kit.el(
+      'form',
+      { class: 'entity-form', novalidate: true },
+      kit.el('div', { class: 'alert form-alert', role: 'alert', hidden: true }, kit.el('span')),
+      kit.el('p', { class: 'view-sub', text: 'Tick the columns to show. Use the arrows to change their order: higher in the list is further left. Saved in this browser.' }),
+      list,
+      kit.el(
+        'div',
+        { class: 'form-actions' },
+        kit.el('button', {
+          type: 'button',
+          class: 'btn btn-ghost',
+          text: 'Reset to default',
+          onclick: () => {
+            view = DEFAULT_VIEW();
+            saveView();
+            window.HScaleForms.close();
+            renderList();
+          },
+        }),
+        kit.el('button', { type: 'button', class: 'btn btn-ghost', text: 'Cancel', onclick: () => window.HScaleForms.close() }),
+        kit.el('button', { type: 'submit', class: 'btn btn-primary' }, kit.el('span', { text: 'Apply' }))
+      )
+    );
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const columns = order.filter((k) => chosen.has(k));
+      if (!columns.length) {
+        kit.showFormAlert(form, 'Choose at least one column.');
+        return;
+      }
+      view.columns = columns;
+      if (!columns.includes(view.sort.key)) view.sort = { key: columns[0], dir: 1 };
+      saveView();
+      window.HScaleForms.close();
+      renderList();
+    });
+    kit.open('Choose columns', `${plural(chosen.size, 'column')} shown`, form);
+  }
+
   /* ---------- Patient list ---------- */
 
   async function showList() {
@@ -72,7 +238,16 @@
       return;
     }
 
-    const rows = list.map((p) =>
+    patientList = list;
+    renderList();
+  }
+
+  function renderList() {
+    const body = $('patients-body');
+    const cols = view.columns.map((k) => COLUMN[k]);
+    const sortCol = COLUMN[view.sort.key] || COLUMN.patient;
+    const sorted = [...patientList].sort((a, b) => view.sort.dir * compare(sortCol.value(a), sortCol.value(b)) || a.id - b.id);
+    const rows = sorted.map((p) =>
       kit.el(
         'tr',
         {
@@ -82,21 +257,13 @@
             if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) openRowMenu(e, p);
           },
         },
-        kit.el(
-          'td',
-          { class: 'cell-name', 'data-label': 'Patient' },
-          kit.el(
-            'button',
-            { type: 'button', class: 'user-link', 'aria-label': `Open chart for ${fullName(p)}` },
-            kit.el('span', { class: 'avatar patient-avatar', text: helpers.initials(`${p.firstName} ${p.lastName}`) }),
-            kit.el('span', null, kit.el('span', { class: 'cell-main', text: `${p.lastName}, ${p.firstName}${p.middleName ? ` ${p.middleName[0]}.` : ''}` }), kit.el('span', { class: 'cell-sub', text: p.patientId }))
-          )
-        ),
-        kit.el('td', { 'data-label': 'Date of birth', class: p.dateOfBirth ? '' : 'muted', text: formatDob(p.dateOfBirth) || '—' }),
-        kit.el('td', { 'data-label': 'Sex', class: p.sex ? '' : 'muted', text: p.sex || '—' }),
-        kit.el('td', { 'data-label': 'Phone', class: p.mobilePhone || p.homePhone ? '' : 'muted', text: p.mobilePhone || p.homePhone || '—' }),
-        kit.el('td', { 'data-label': 'Hospitals', text: p.hospitals || '—' }),
-        kit.el('td', { 'data-label': 'Documents' }, kit.el('span', { class: `badge ${p.documentCount ? 'ok' : 'muted'}`, text: String(p.documentCount) }))
+        cols.map((c, i) => {
+          const td = kit.el('td', { 'data-label': c.label, class: i === 0 && c.key === 'patient' ? 'cell-name' : null });
+          const content = c.cell(p);
+          if (i === 0 && c.key !== 'patient') td.append(kit.el('button', { type: 'button', class: 'user-link', 'aria-label': `Open chart for ${fullName(p)}` }, content));
+          else td.append(content);
+          return td;
+        })
       )
     );
     body.replaceChildren(
@@ -109,7 +276,7 @@
           kit.el(
             'table',
             { class: 'user-table' },
-            kit.el('thead', null, kit.el('tr', null, ['Patient', 'Date of birth', 'Sex', 'Phone', 'Hospitals', 'Documents'].map((h) => kit.el('th', { scope: 'col', text: h })))),
+            kit.el('thead', null, kit.el('tr', null, cols.map(headerCell))),
             kit.el('tbody', null, rows)
           )
         )
@@ -1186,11 +1353,13 @@
   function init(deps) {
     helpers = deps;
     kit = window.HScaleForms.kit;
+    loadView();
     $('patient-search').addEventListener('input', () => {
       clearTimeout(searchTimer);
       searchTimer = setTimeout(showList, 300);
     });
     $('patient-hospital-filter').addEventListener('change', showList);
+    $('patient-columns').addEventListener('click', openColumns);
     $('register-patient').addEventListener('click', openRegister);
   }
 
